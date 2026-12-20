@@ -38,35 +38,59 @@ function Panel({section}) {
 			<option value="negative">Negative tool</option>
 			<option value="calibration">Calibration plate</option>
 		</BoundSelect>
-		<If condition={$(() => mode.value === "plate")}>{() =>
-			<div class="grid grid-cols-2 gap-3">
-				<Field state={state} name="width" label="Min width (mm)"/>
-				<Field state={state} name="height" label="Min height (mm)"/>
-				<Field state={state} name="thickness" label="Min thickness (mm)" step={0.1}/>
-				<label class="grid gap-1 text-xs">Mounting holes
-					<BoundSelect class={COMPACT_INPUT_CLASS} value={holeType}
-						on:change={e => {state.value = {...state.value,holeType:e.target.value};}}>
-						<option value="off">Off</option>
-						<option value="cone">Countersink 90°</option>
-						<option value="flat">Flat-bottom recess</option>
-					</BoundSelect>
-				</label>
-				<If condition={$(() => holeType.value !== "off")}>{() => <>
-					<Field state={state} name="screwDiameter" label="Screw diameter (mm)" step={0.1}/>
-					<Field state={state} name="headDiameter" label="Measured head diameter (mm)" step={0.1}/>
-					<If condition={$(() => holeType.value === "flat")}>{() =>
-						<Field state={state} name="headHeight" label="Measured head height (mm)" step={0.1}/>
-					}</If>
-				</>}</If>
-			</div>}
-		</If>
 		<If condition={$(() => mode.value !== "calibration")}>{() =>
-			<div class="grid grid-cols-2 gap-3">
-				<Field state={state} name="count" label="Slots"/>
-				<Field state={state} name="pitch" label="Pitch (mm)"/>
-				<Field state={state} name="length" label="Length (mm)"/>
-				<Field state={state} name="clearance" label="Clearance (mm)" step={0.05}/>
-			</div>}
+			<section class="grid gap-3 border-t border-slate-400/25 pt-4">
+				<div class={SECTION_TITLE_CLASS}>Main dimensions</div>
+				<div class="grid grid-cols-2 gap-3">
+					<If condition={$(() => mode.value === "plate")}>{() => <>
+						<Field state={state} name="width" label="Min width (mm)"/>
+						<Field state={state} name="height" label="Min height (mm)"/>
+						<Field state={state} name="thickness" label="Min thickness (mm)" step={0.1}/>
+					</>}</If>
+					<Field state={state} name="length" label="Slot length (mm)"/>
+				</div>
+				<div class={SECTION_TITLE_CLASS}>Slots</div>
+				<div class="grid grid-cols-2 gap-3">
+					<Field state={state} name="count" label="Slots"/>
+					<Field state={state} name="pitch" label="Pitch (mm)"/>
+					<Field state={state} name="clearance" label="Clearance (mm)" step={0.05}/>
+				</div>
+			</section>}
+		</If>
+		<If condition={$(() => mode.value === "plate")}>{() =>
+			<section class="grid gap-3 border-t border-slate-400/25 pt-4">
+				<div class={SECTION_TITLE_CLASS}>Mounting holes</div>
+				<div class="grid grid-cols-2 gap-3">
+					<label class="grid gap-1 text-xs">Recess type
+						<BoundSelect class={COMPACT_INPUT_CLASS} value={holeType}
+							on:change={e => {state.value = {...state.value,holeType:e.target.value};}}>
+							<option value="off">Off</option>
+							<option value="cone">Countersink 90°</option>
+							<option value="flat">Flat-bottom recess</option>
+						</BoundSelect>
+					</label>
+					<If condition={$(() => holeType.value !== "off")}>{() => <>
+						<label class="grid gap-1 text-xs">Holes per slot
+							<input type="number" step="1" min="1" class={COMPACT_INPUT_CLASS}
+								max={$(() => plan.value.maxHoleRows)}
+								prop:disabled={$(() => !plan.value.maxHoleRows)}
+								value={$(() => Math.min(state.value.holeRows,plan.value.maxHoleRows) || "")}
+								on:change={e => {
+									const rows = Math.max(1,Math.min(plan.value.maxHoleRows,Math.round(e.target.valueAsNumber || 1)));
+									e.target.value = rows;
+									state.value = {...state.value,holeRows:rows};
+								}}/>
+						</label>
+						<span class="col-span-2 text-xs">{$(() => plan.value.maxHoleRows ?
+							"Maximum per slot: " + plan.value.maxHoleRows : "")}</span>
+						<Field state={state} name="screwDiameter" label="Screw diameter (mm)" step={0.1}/>
+						<Field state={state} name="headDiameter" label="Measured head diameter (mm)" step={0.1}/>
+						<If condition={$(() => holeType.value === "flat")}>{() =>
+							<Field state={state} name="headHeight" label="Measured head height (mm)" step={0.1}/>
+						}</If>
+					</>}</If>
+				</div>
+			</section>}
 		</If>
 		<div class="grid gap-2 text-sm rounded-xl p-3 bg-slate-100 dark:bg-slate-800">
 			<span role="alert" class="text-red-600 dark:text-red-300">{$(() => plan.value.holeError)}</span>
@@ -131,6 +155,6 @@ export const part = {
 	buildExportFilename(config,format) {
 		const c=layout(config);
 		return "multiconnect-"+c.mode+"-"+(c.mode==="calibration" ? "0.10-0.25" :
-			[c.width,c.height,c.thickness,c.count,c.pitch,c.length,c.clearance].join("_"))+(c.holes.length ? "-"+[c.holeType,c.screwDiameter,c.headDiameter,c.headHeight].join("_") : "")+"."+format.extension;
+			[c.width,c.height,c.thickness,c.count,c.pitch,c.length,c.clearance].join("_"))+(c.holes.length ? "-"+[c.holeType,c.screwDiameter,c.headDiameter,c.headHeight,c.holes.length/c.count].join("_") : "")+"."+format.extension;
 	},
 };

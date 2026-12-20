@@ -1,5 +1,5 @@
 export const screwDefaults = {
-	holeType: "off", screwDiameter: 3, headDiameter: 6, headHeight: 2,
+	holeType: "off", screwDiameter: 3, headDiameter: 6, headHeight: 2, holeRows: 1,
 };
 
 export const defaults = {
@@ -10,14 +10,14 @@ export const defaults = {
 export const limits = {
 	width: [28, 600], height: [28, 600], thickness: [5.5, 30],
 	screwDiameter: [2.5, 5], headDiameter: [3, 14], headHeight: [0.5, 8],
-	count: [1, 16], pitch: [24, 60], length: [22, 597], clearance: [0.05, 0.4],
+	holeRows: [1, 30], count: [1, 16], pitch: [24, 60], length: [22, 597], clearance: [0.05, 0.4],
 };
 export const modes = ["plate", "negative", "calibration"];
 
 export function valid(c) {
 	c = {...screwDefaults, ...c};
 	return ["off", "cone", "flat"].includes(c.holeType) && modes.includes(c.mode) && Object.entries(limits).every(([k,[min,max]]) =>
-		Number.isFinite(c[k]) && c[k] >= min && c[k] <= max) && Number.isInteger(c.count);
+		Number.isFinite(c[k]) && c[k] >= min && c[k] <= max) && Number.isInteger(c.count) && Number.isInteger(c.holeRows);
 }
 
 export function layout(config) {
@@ -37,24 +37,35 @@ export function layout(config) {
 	});
 	const holes = [];
 	let holeError = "";
+	let maxHoleRows = 0;
 	if (c.mode === "plate" && c.holeType !== "off") {
 		const bore = c.screwDiameter + 0.4;
 		const head = c.headDiameter + 0.4;
 		const floorClearance = 0.3;
 		const seatDepth = c.holeType === "cone" ? (head - bore) / 2 : c.headHeight;
-		const y = slots[0].stop / 2;
+		const inset = head / 2 + 1;
+		const first = inset;
+		const last = c.length - inset;
+		const spacing = 20;
 		if (head <= bore) {
 			holeError = "Head diameter must exceed screw diameter.";
-		} else if (head + 0.4 > 2 * slots[0].neck || head / 2 + 1 > y) {
+		} else if (head + 0.4 > 2 * slots[0].neck || last < first) {
 			holeError = "The screw head needs a longer slot or a smaller diameter.";
 		} else {
+			maxHoleRows = Math.min(Math.floor(c.height / spacing), 1 + Math.floor((last - first) / spacing));
+			const rows = Math.min(c.holeRows, maxHoleRows);
+			const halfSpan = (rows - 1) * spacing / 2;
+			const center = Math.min(last - halfSpan, Math.max(first + halfSpan, c.height / 2));
 			const depth = slots[0].depth;
 			const required = depth + floorClearance + seatDepth + 1.5;
 			c.thickness = Math.max(c.thickness, Math.ceil(required * 100) / 100);
 			for (const {x} of slots) {
-				holes.push({x, y, bore, head, seatDepth, floorClearance, floor: c.thickness - depth});
+				for (let row = 0; row < rows; row++) {
+					const y = center - halfSpan + row * spacing;
+					holes.push({x, y, bore, head, seatDepth, floorClearance, floor: c.thickness - depth});
+				}
 			}
 		}
 	}
-	return {...c, slots, holes, holeError};
+	return {...c, slots, holes, holeError, maxHoleRows};
 }
