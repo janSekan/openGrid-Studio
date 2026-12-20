@@ -41,7 +41,7 @@ export function createOpenGridBoardEditor2D(context) {
 	const svgW = $(() => width.value * tileSize + pad * 2);
 	const svgH = $(() => height.value * tileSize + pad * 2);
 	const editor2DBoardFill = $(() =>
-		resolvedTheme.value === "dark" ? "#f8fafc" : "#000000",
+		resolvedTheme.value === "dark" ? "var(--joint-dark)" : "var(--joint-light)",
 	);
 	const editor2DResizeButtonFill = $(() =>
 		resolvedTheme.value === "dark" ? "#0f172a" : "#ffffff",

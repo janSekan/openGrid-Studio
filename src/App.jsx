@@ -1,3 +1,4 @@
+import { showProjects, forgetProjects } from "./projects.js";
 import { signal, $, watch, onDispose, If } from "refui";
 import ConfigPanel from "./components/ConfigPanel.jsx";
 import PreviewPane from "./components/PreviewPane.jsx";
@@ -464,6 +465,7 @@ export default function App() {
 	const clearConfiguration = () => {
 		persistConfig.value = false;
 		configManager.clearAll();
+		forgetProjects();
 		partControllerCache.clear();
 		const part = currentPart.value;
 		if (part?.createController) {
@@ -519,11 +521,7 @@ export default function App() {
 
 	const editor2DBoardMaterialClipId = "editor-2d-board-material-clip";
 	const editor2DNodeMaskId = "editor-2d-node-mask";
-	const editor2DBackgroundStyle = $(() =>
-		resolvedTheme.value === "dark"
-			? "background: linear-gradient(180deg, #0f172a 0%, #020617 100%);"
-			: "background: linear-gradient(180deg, #f8fafc 0%, #dbeafe 100%);",
-	);
+	const editor2DBackgroundStyle = "background: var(--workspace);";
 	const editor2DViewportClass = createEditor2DViewportClass(isMobileLayout);
 	const editor2DViewportStyle = createEditor2DViewportStyle(isMobileLayout);
 	const createPartFrontendContext = (partController) => ({
@@ -755,6 +753,7 @@ export default function App() {
 			configPanelBodyClass,
 		},
 		partOptions: PART_OPTIONS,
+		projects: () => showProjects(configManager, activePartId.value, getCurrentPartConfigState()),
 		signals: {
 			activePartId,
 			isMobileLayout,

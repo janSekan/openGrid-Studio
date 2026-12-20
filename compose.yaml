@@ -1,0 +1,11 @@
+services:
+  studio:
+    build: ${STUDIO_SOURCE:-.}
+    image: local/opengrid-studio:1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8000"
+    volumes:
+      - projects:/data
+volumes:
+  projects:

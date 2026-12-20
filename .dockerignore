@@ -1,0 +1,9 @@
+*
+!src
+!public
+!index.html
+!package.json
+!pnpm-lock.yaml
+!rsbuild.config.js
+!server.py
+!LICENSE

@@ -670,11 +670,7 @@ export default function Preview3D({ mesh, loading, error, theme, mobileLayout })
 		mobilePlacementClass: "",
 	})
 
-	const backgroundStyle = $(() =>
-		themeSig.value === 'dark'
-			? 'background: linear-gradient(180deg, #0f172a 0%, #020617 100%);'
-			: 'background: linear-gradient(180deg, #f8fafc 0%, #dbeafe 100%);'
-	)
+	const backgroundStyle = "background: var(--workspace);"
 
 	return (
 		<div class="relative h-full w-full overflow-hidden bg-white shadow-[0_18px_60px_rgba(15,23,42,0.08)] dark:bg-slate-950 dark:shadow-[0_24px_80px_rgba(2,6,23,0.6)]">

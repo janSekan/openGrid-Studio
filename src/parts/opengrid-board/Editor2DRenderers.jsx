@@ -70,7 +70,7 @@ export function OpenGridBoardEditor2DLayers({ scene }) {
 				{() => (
 					<path
 						attr:d={scene.editor2DActiveTileInsetPath}
-						attr:fill="#2563eb"
+						attr:fill="var(--tile)"
 					/>
 				)}
 			</If>

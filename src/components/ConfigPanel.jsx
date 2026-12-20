@@ -53,6 +53,7 @@ export default function ConfigPanel({ panel }) {
 					</div>
 
 					<div class="grid gap-6">
+						<button class={CHIP_BUTTON_CLASS} on:click={panel.projects}>Projects</button>
 						<If condition={isMobileLayout}>
 							{() => <ThemeSwitcher mobile controls={themeControls} />}
 						</If>
