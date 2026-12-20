@@ -1,4 +1,4 @@
-import { planBorders } from "./borders.js";
+import { planBorders, BOARD_CORNER_CHAMFER, BORDER_CHAMFER_CLEARANCE } from "./borders.js";
 import { planConnectors, CONNECTOR_LENGTH, CONNECTOR_WIDTH } from "./connectors.js";
 import { buildEdgeConnector } from "./connector-geometry.js";
 import { manifoldToGLTFDoc } from "manifold-3d/lib/scene-builder";
@@ -23,7 +23,7 @@ const INSIDE_GRID_TOP_CHAMFER = 0.4;
 const INSIDE_GRID_MIDDLE_CHAMFER = 1;
 const TOP_CAPTURE_INITIAL_INSET = 2.4;
 const CORNER_SQUARE_THICKNESS = 2.6;
-const INTERSECTION_DISTANCE = 4.2;
+const INTERSECTION_DISTANCE = BOARD_CORNER_CHAMFER;
 const TILE_INNER_SIZE_DIFFERENCE = 3;
 const HEAVY_JOIN_SLICE_EPSILON = 0.01;
 const INTERFACE_FACE_EPSILON = 0.01;
@@ -877,11 +877,19 @@ async function buildBorderStrips(config, depth) {
 		throw new Error("The board thickness leaves no material above or below the connector pockets.");
 	}
 	const pocket = buildConnectorCut(Manifold, CrossSection, config.circleSegmentsValue).rotate(0,0,90);
-	const parts = strips.map(({length, pockets}, index) => {
-		const body = Manifold.cube([length, depth, thickness]);
+	const parts = strips.map(({length, left, right, pockets, fillStart, fillEnd}, index) => {
+		const end = length - right;
+		const span = end - left;
+		const filler = Math.min(BOARD_CORNER_CHAMFER - Math.SQRT2 * BORDER_CHAMFER_CLEARANCE, span / 2);
+		const outline = [[left, 0]];
+		if (fillStart) outline.push([left, -filler], [left + filler, 0]);
+		if (fillEnd) outline.push([end - filler, 0], [end, -filler]);
+		outline.push([end, 0], [length, depth], [0, depth]);
+		const body = new CrossSection([outline]).extrude(thickness);
 		const cuts = pockets.map(x => pocket.translate(x, -0.005, pocketZ));
 		const strip = cuts.length ? body.subtract(Manifold.union(cuts)) : body;
-		return strip.translate(0, index * (depth + 4), 0);
+		const rowPitch = depth + BOARD_CORNER_CHAMFER + 4;
+		return strip.translate(0, index * rowPitch, 0);
 	});
 	return Manifold.union(parts);
 }

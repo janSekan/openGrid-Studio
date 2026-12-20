@@ -1,5 +1,8 @@
-import { buildPlacementData, TILE_BIT } from "../../placement-data.js";
+import { buildPlacementData, CHAMFER_BIT, TILE_BIT } from "../../placement-data.js";
 import { CONNECTOR_SIDES, SIDE_FOR_ROTATION, normalizeConnectorSettings } from "./connectors.js";
+
+export const BOARD_CORNER_CHAMFER = 4.2;
+export const BORDER_CHAMFER_CLEARANCE = 0.15;
 
 export function planBorders(config) {
 	const settings = normalizeConnectorSettings(config.connectorSettings);
@@ -31,15 +34,30 @@ export function planBorders(config) {
 			}
 			let end = start + 1;
 			while (end < cells && filled(end)) end++;
-			const left = settings.borderCorners && across && start === 0 &&
-				sideUsesCorner("Left", 0, row) ? settings.borderDepth : 0;
-			const right = settings.borderCorners && across && end === cells &&
-				sideUsesCorner("Right", boardW - 1, row) ? settings.borderDepth : 0;
+			const wallRow = side === "Top" ? 0 : boardH;
+			const wallCol = side === "Left" ? 0 : boardW;
+			const adjacentStart = across ? "Left" : "Top";
+			const adjacentEnd = across ? "Right" : "Bottom";
+			const atStartCorner = start === 0 && sideUsesCorner(adjacentStart,
+				across ? 0 : col, across ? row : 0);
+			const atEndCorner = end === cells && sideUsesCorner(adjacentEnd,
+				across ? boardW - 1 : col, across ? row : boardH - 1);
+			const miterStart = settings.borderCorners && atStartCorner;
+			const miterEnd = settings.borderCorners && atEndCorner;
+			const left = miterStart ? settings.borderDepth : 0;
+			const right = miterEnd ? settings.borderDepth : 0;
+			const span = (end - start) * tileSize;
+			const isChamfered = index => Boolean(
+				(across ? grid[wallRow]?.[index] : grid[index]?.[wallCol]) & CHAMFER_BIT,
+			);
+			// A corner shared by two mitred strips gets a single filler on the horizontal strip.
+			const fillStart = settings.borderFillChamfers && isChamfered(start) && (!miterStart || across);
+			const fillEnd = settings.borderFillChamfers && isChamfered(end) && (!miterEnd || across);
 			const pockets = [];
 			for (let i = start + 1; i < end; i++) {
 				if (enabledPockets.has(i)) pockets.push(left + (i - start) * tileSize);
 			}
-			strips.push({side, length: (end - start) * tileSize + left + right, pockets});
+			strips.push({side, length: span + left + right, left, right, pockets, fillStart, fillEnd});
 			start = end;
 		}
 	}

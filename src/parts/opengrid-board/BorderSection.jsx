@@ -39,7 +39,12 @@ export default function BorderSection({ settings, strips, supported }) {
 			<label class="flex items-center gap-2 text-xs">
 				<input type="checkbox" checked={$(() => settings.value.borderCorners)}
 					on:change={event => update({borderCorners:event.target.checked})}/>
-				Close corners where two selected sides meet
+				45° joints where two selected sides meet
+			</label>
+			<label class="flex items-center gap-2 text-xs">
+				<input type="checkbox" checked={$(() => settings.value.borderFillChamfers)}
+					on:change={event => update({borderFillChamfers:event.target.checked})}/>
+				Fill chamfered panel corners
 			</label>
 			<p class="text-xs">{$(() => {
 				const parts = strips.value;

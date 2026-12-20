@@ -8,7 +8,7 @@ export const CONNECTOR_THICKNESS = 2.2;
 export const MAX_CONNECTOR_COUNT = 500;
 
 export function normalizeConnectorSettings(settings) {
-	const { mode, sides, count, clearance, borderSides, borderDepth, borderCorners } = settings ?? {};
+	const { mode, sides, count, clearance, borderSides, borderDepth, borderCorners, borderFillChamfers } = settings ?? {};
 	return {
 		mode: ["packed", "only", "overflow", "border"].includes(mode) ? mode : "off",
 		sides: Array.isArray(sides) ? CONNECTOR_SIDES.filter(side => sides.includes(side)) : [...CONNECTOR_SIDES],
@@ -17,6 +17,7 @@ export function normalizeConnectorSettings(settings) {
 		borderSides: Array.isArray(borderSides) ? CONNECTOR_SIDES.filter(side => borderSides.includes(side)) : [...CONNECTOR_SIDES],
 		borderDepth: Number.isFinite(borderDepth) ? Math.min(40, Math.max(6.2, borderDepth)) : 7,
 		borderCorners: borderCorners !== false,
+		borderFillChamfers: borderFillChamfers !== false,
 	};
 }
 
