@@ -752,7 +752,7 @@ export default function App() {
 			configPanelClass,
 			configPanelBodyClass,
 		},
-		partOptions: PART_OPTIONS,
+		partOptions: $(() => PART_OPTIONS.filter(part => part.id !== "picarail" || activePartId.value === "picarail")),
 		projects: () => showProjects(configManager, activePartId.value, getCurrentPartConfigState()),
 		signals: {
 			activePartId,

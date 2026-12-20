@@ -45,11 +45,22 @@ function marks(M, slot, c, own) {
 
 export function build(M, config) {
 	const c = layout(config);
+	if (c.holeError) throw Error(c.holeError);
 	const negative = c.mode === "negative";
 	const objects = [];
 	const own = object => { objects.push(object); return object; };
 	try {
 		const tools = c.slots.map(s => cutter(M,s,negative ? 0 : c.thickness-s.depth,negative ? 0 : .1,own));
+		for (const hole of c.holes) {
+			const {x,y,bore,head,seatDepth,floorClearance,floor} = hole;
+			const seatTop = floor - floorClearance;
+			const seatBottom = seatTop - seatDepth;
+			const cylinder = (height, low, high, z) =>
+				own(own(M.cylinder(height, low / 2, high / 2, 64)).translate(x,y,z));
+			tools.push(cylinder(seatBottom + 0.2, bore, bore, -0.1));
+			tools.push(cylinder(seatDepth, c.holeType === "cone" ? bore : head, head, seatBottom));
+			tools.push(cylinder(floorClearance + 0.1, head, head, seatTop));
+		}
 		if (c.mode === "calibration") {
 			for (const slot of c.slots) tools.push(...marks(M,slot,c,own));
 		}

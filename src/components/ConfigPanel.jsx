@@ -1,4 +1,4 @@
-import { If } from "refui";
+import { If, For } from "refui";
 import BoundSelect from "./BoundSelect.jsx";
 import { ThemeSwitcher } from "./AppControls.jsx";
 import PartAccessoriesSection from "./PartAccessoriesSection.jsx";
@@ -64,9 +64,7 @@ export default function ConfigPanel({ panel }) {
 								value={activePartId}
 								on:change={(event) => switchActivePart(event.target.value)}
 							>
-								{partOptions.map((option) => (
-									<option value={option.id}>{option.name}</option>
-								))}
+								<For entries={partOptions} track="id">{({item}) => <option value={item.id}>{item.name}</option>}</For>
 							</BoundSelect>
 						</div>
 

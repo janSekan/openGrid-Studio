@@ -5,7 +5,7 @@ import { MULTICONNECT } from "./metadata.js";
 import { defaults, limits, valid, layout } from "./model.js";
 
 function createController({initialConfig}) {
-	const state = signal(valid(initialConfig) ? initialConfig : {...defaults});
+	const state = signal(valid(initialConfig) ? {...defaults,...initialConfig} : {...defaults});
 	const config = () => ({...state.value});
 	return {state, plan: $(() => layout(state.value)), getConfigState:config,
 		buildExportConfig:config, applyConfig: c => { state.value = {...defaults,...c}; }};
@@ -29,6 +29,7 @@ function Field({state, name, label, step = 1}) {
 function Panel({section}) {
 	const {state,plan} = section;
 	const mode = $(() => state.value.mode);
+	const holeType = $(() => state.value.holeType);
 	return <div class="grid gap-4 text-slate-700 dark:text-slate-200">
 		<div class={SECTION_TITLE_CLASS}>Multiconnect · Standard</div>
 		<BoundSelect aria-label="Output" class={COMPACT_INPUT_CLASS} value={mode}
@@ -41,7 +42,22 @@ function Panel({section}) {
 			<div class="grid grid-cols-2 gap-3">
 				<Field state={state} name="width" label="Min width (mm)"/>
 				<Field state={state} name="height" label="Min height (mm)"/>
-				<Field state={state} name="thickness" label="Thickness (mm)" step={0.1}/>
+				<Field state={state} name="thickness" label="Min thickness (mm)" step={0.1}/>
+				<label class="grid gap-1 text-xs">Mounting holes
+					<BoundSelect class={COMPACT_INPUT_CLASS} value={holeType}
+						on:change={e => {state.value = {...state.value,holeType:e.target.value};}}>
+						<option value="off">Off</option>
+						<option value="cone">Countersink 90°</option>
+						<option value="flat">Flat-bottom recess</option>
+					</BoundSelect>
+				</label>
+				<If condition={$(() => holeType.value !== "off")}>{() => <>
+					<Field state={state} name="screwDiameter" label="Screw diameter (mm)" step={0.1}/>
+					<Field state={state} name="headDiameter" label="Measured head diameter (mm)" step={0.1}/>
+					<If condition={$(() => holeType.value === "flat")}>{() =>
+						<Field state={state} name="headHeight" label="Measured head height (mm)" step={0.1}/>
+					}</If>
+				</>}</If>
 			</div>}
 		</If>
 		<If condition={$(() => mode.value !== "calibration")}>{() =>
@@ -53,6 +69,7 @@ function Panel({section}) {
 			</div>}
 		</If>
 		<div class="grid gap-2 text-sm rounded-xl p-3 bg-slate-100 dark:bg-slate-800">
+			<span role="alert" class="text-red-600 dark:text-red-300">{$(() => plan.value.holeError)}</span>
 			<strong>{$(() => {
 				const c = plan.value;
 				return c.mode === "negative" ? c.count + " cutters · " + (4+c.clearance).toFixed(2) + " mm deep" :
@@ -72,6 +89,9 @@ function Layers({scene}) {
 		const y = h-s.stop;
 		return "M " + (s.x-r) + " " + h + " V " + y + " a " + r + " " + r + " 0 0 1 " + (2*r) + " 0 V " + h + " Z";
 	};
+	const holes = $(() => plan.value.holes.map(h => ({
+		...h, id: JSON.stringify([h,plan.value.height]), cy:plan.value.height-h.y,
+	})));
 	const slots = $(() => {
 		const c = plan.value;
 		return c.slots.map(s => ({id:JSON.stringify([s,c.height,c.mode]),x:s.x,
@@ -86,6 +106,12 @@ function Layers({scene}) {
 				<path attr:d={item.outer} attr:fill="#34495e"/>
 				<path attr:d={item.inner} attr:fill={$(()=>plan.value.mode === "negative" ? "var(--tile)" : "var(--workspace)")}/>
 				<text attr:x={item.x} attr:y="9" attr:font-size="5" attr:text-anchor="middle" attr:fill="white">{item.label}</text>
+			</g>}
+		</For>
+		<For entries={holes} track="id">{({item}) =>
+			<g>
+				<circle attr:cx={item.x} attr:cy={item.cy} attr:r={item.head/2} attr:fill="var(--tile)"/>
+				<circle attr:cx={item.x} attr:cy={item.cy} attr:r={item.bore/2} attr:fill="#34495e"/>
 			</g>}
 		</For>
 	</g>;
@@ -105,6 +131,6 @@ export const part = {
 	buildExportFilename(config,format) {
 		const c=layout(config);
 		return "multiconnect-"+c.mode+"-"+(c.mode==="calibration" ? "0.10-0.25" :
-			[c.width,c.height,c.thickness,c.count,c.pitch,c.length,c.clearance].join("_"))+"."+format.extension;
+			[c.width,c.height,c.thickness,c.count,c.pitch,c.length,c.clearance].join("_"))+(c.holes.length ? "-"+[c.holeType,c.screwDiameter,c.headDiameter,c.headHeight].join("_") : "")+"."+format.extension;
 	},
 };
