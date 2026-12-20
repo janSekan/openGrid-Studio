@@ -32,3 +32,19 @@ const rotated = await worker.renderer.renderExport({...config,attachment:{rz:90}
 assert.ok(rotated.bytes.length > 84);
 const invalid = new TextEncoder().encode("solid invalid\nendsolid invalid");
 assert.throws(() => readStl(api,invalid.buffer), /closed solid/);
+
+const faceConfig = {...config, width:28, height:28, count:1, length:22};
+for (const [face, axis, extreme, edge] of [
+	["top",2,"max",0], ["bottom",2,"min",-5],
+	["right",0,"max",38], ["left",0,"min",-38],
+	["back",1,"max",24], ["front",1,"min",-24],
+]) {
+	const c = {...faceConfig, attachment:{face}};
+	const exported = await worker.renderer.renderExport(c);
+	const solid = readStl(api,exported.bytes.buffer);
+	const target = edge + (extreme === "max" ? 6.1 : -6.1);
+	assert.ok(Math.abs(solid.boundingBox()[extreme][axis] - target) < 0.00002, face);
+	assert.equal(solid.decompose().length,1);
+	solid.delete();
+	await assert.rejects(worker.renderer.renderExport({...c,attachment:{face,z:0.1}}),/needs to overlap/);
+}

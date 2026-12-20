@@ -2,7 +2,7 @@ import { build } from "./geometry.js";
 import { layout } from "./model.js";
 import { readStl } from "./stl.js";
 
-import { DEFAULT_ATTACHMENT } from "./attachment-settings.js";
+import { DEFAULT_ATTACHMENT, attachmentFrame } from "./attachment-settings.js";
 
 export async function renderAttachment(api, config, consume, preview) {
 	const owned = [];
@@ -16,10 +16,12 @@ export async function renderAttachment(api, config, consume, preview) {
 		const plate = own(build(Manifold, config));
 		const {width,height,thickness} = layout(config);
 		const pose = {...DEFAULT_ATTACHMENT, ...config.attachment};
+		const frame = attachmentFrame(body.boundingBox(), pose);
 		const place = solid => {
 			const centered = own(solid.translate(-width/2,-height/2,0));
 			const rotated = own(centered.rotate(pose.rx,pose.ry,pose.rz));
-			return own(rotated.translate(pose.x,pose.y,pose.z));
+			const oriented = own(rotated.rotate(frame.rotation));
+			return own(oriented.translate(frame.position));
 		};
 		const adapter = place(plate);
 		if (preview && !pose.joinedView) return await consume([body,adapter], true);
