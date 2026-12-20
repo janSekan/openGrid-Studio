@@ -1,3 +1,4 @@
+import ConnectorSection from "./ConnectorSection.jsx";
 import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
 import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui";
 import { OPEN_GRID_BOARD_DEFAULT_CONFIG, LITE_REFERENCE_SCREWS } from "./default-config.js";
@@ -207,6 +208,8 @@ export default function OpenGridBoardConfigSection({ section }) {
 					))}
 				</div>
 			</div>
+
+			<ConnectorSection settings={signals.connectorSettings} plan={signals.connectorPlan}/>
 
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Stacking</div>

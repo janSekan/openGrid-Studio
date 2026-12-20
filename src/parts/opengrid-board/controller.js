@@ -1,3 +1,4 @@
+import { normalizeConnectorSettings, planConnectors } from "./connectors.js";
 import { $, signal } from "refui";
 import {
 	applyPreset,
@@ -31,6 +32,7 @@ function clampIntegerInput(raw, min, max, fallback = min) {
 }
 
 export function createOpenGridBoardController({ initialConfig, defaults }) {
+	const connectorSettings = signal(normalizeConnectorSettings(initialConfig.connectorSettings));
 	const width = signal(initialConfig.width ?? defaults.width);
 	const height = signal(initialConfig.height ?? defaults.height);
 	const top1Text = signal(initialConfig.top1Text ?? defaults.top1Text);
@@ -235,6 +237,7 @@ export function createOpenGridBoardController({ initialConfig, defaults }) {
 	};
 
 	const applyConfig = (config, nextDefaults = defaults) => {
+		connectorSettings.value = normalizeConnectorSettings(config.connectorSettings);
 		width.value = config.width ?? nextDefaults.width;
 		height.value = config.height ?? nextDefaults.height;
 		top1Text.value = config.top1Text ?? nextDefaults.top1Text;
@@ -290,6 +293,7 @@ export function createOpenGridBoardController({ initialConfig, defaults }) {
 	};
 
 	const getConfigState = () => ({
+		connectorSettings: connectorSettings.value,
 		width: width.value,
 		height: height.value,
 		top1Text: top1Text.value,
@@ -321,6 +325,7 @@ export function createOpenGridBoardController({ initialConfig, defaults }) {
 	});
 
 	const buildExportConfig = () => ({
+		connectorSettings: connectorSettings.value,
 		width: width.value,
 		height: height.value,
 		exportGrid: exportGrid.value,
@@ -353,6 +358,8 @@ export function createOpenGridBoardController({ initialConfig, defaults }) {
 
 	return {
 		signals: {
+			connectorSettings,
+			connectorPlan: $(() => planConnectors(buildExportConfig())),
 			width,
 			height,
 			top1Text,

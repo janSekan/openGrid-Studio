@@ -28,11 +28,21 @@ export function buildOpenGridBoardExportFilename(config, formatMeta) {
 		.trim()
 		.toLowerCase();
 	const hash = shortHash(JSON.stringify(config));
+	const connectorMode = connectorExportMode(config);
+	if (connectorMode && connectorMode !== "off") {
+		return `opengrid_${boardType}_${connectorMode}_connectors_${hash}.${formatMeta.extension}`;
+	}
 
 	return `${OPEN_GRID_BOARD_METADATA.slug}_${boardType}_${boardWidth}x${boardHeight}_stack${effectiveStackCount}_${hash}.${formatMeta.extension}`;
 }
 
+function connectorExportMode(config) {
+	return ["Lite", "Full"].includes(config.fullOrLite) ? config.connectorSettings?.mode : null;
+}
+
 export function buildOpenGridBoardEntryScad(config) {
+	const mode = connectorExportMode(config);
+	if (mode && mode !== "off") return "";
 	const {
 		exportGrid,
 		fullOrLite,

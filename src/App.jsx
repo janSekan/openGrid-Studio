@@ -571,7 +571,7 @@ export default function App() {
 		createExportMenuItemClass(exportFormat, format);
 	const canPreview3D = $(() => !!currentPart.value?.capabilities?.preview);
 	const canCopyTextExport = $(
-		() => !!currentPart.value?.capabilities?.textExport,
+		() => !!currentPart.value?.capabilities?.textExport && !!exportText.value,
 	);
 
 	watch(() => {

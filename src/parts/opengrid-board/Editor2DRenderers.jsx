@@ -83,6 +83,12 @@ export function OpenGridBoardEditor2DLayers({ scene }) {
 					/>
 				)}
 			</If>
+			<For entries={scene.connectorMarkers} track="id">{({item}) =>
+				<rect attr:x={item.x} attr:y={item.y} attr:width={item.width}
+					attr:height={item.height} attr:rx={item.height / 2}
+					attr:fill="#eab670" attr:stroke="#795738" attr:pointer-events="none"
+					attr:data-packed-connector="true"/>
+			}</For>
 		</g>
 	);
 }

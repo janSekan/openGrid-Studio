@@ -1,3 +1,4 @@
+import { CONNECTOR_LENGTH, CONNECTOR_WIDTH } from "./connectors.js";
 import { $ } from "refui";
 import { OPEN_GRID_BOARD_EDITOR_2D_RENDERERS } from "./Editor2DRenderers.jsx";
 
@@ -158,9 +159,24 @@ export function createOpenGridBoardEditor2D(context) {
 		return parts.join(" ");
 	});
 
+	const connectorMarkers = $(() => {
+		const plan = signals.connectorPlan.value;
+		if (plan.settings.mode !== "packed") return [];
+		const scale = tileSize / signals.tileSizeValue.value;
+		const length = (CONNECTOR_LENGTH - 2 * plan.settings.clearance) * scale;
+		const height = (CONNECTOR_WIDTH - 2 * plan.settings.clearance) * scale;
+		return plan.packed.map(([x, y]) => ({
+			id: [x,y,length,height,svgW.value,svgH.value].join(":"),
+			x: svgW.value / 2 + x * scale - length / 2,
+			y: svgH.value / 2 - y * scale - height / 2,
+			width: length, height,
+		}));
+	});
+
 	return {
 		renderers: OPEN_GRID_BOARD_EDITOR_2D_RENDERERS,
 		scene: {
+			connectorMarkers,
 			editor2DBoardMaterialClipId,
 			editor2DNodeMaskId,
 			editor2DBoardMaterialPath,

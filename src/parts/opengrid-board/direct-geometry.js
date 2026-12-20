@@ -1,3 +1,5 @@
+import { planConnectors, CONNECTOR_LENGTH, CONNECTOR_WIDTH } from "./connectors.js";
+import { buildEdgeConnector } from "./connector-geometry.js";
 import { manifoldToGLTFDoc } from "manifold-3d/lib/scene-builder";
 import { toArrayBuffer as export3mfToArrayBuffer } from "manifold-3d/lib/export-3mf";
 import {
@@ -864,8 +866,31 @@ async function buildDirectModel(config) {
 	return model;
 }
 
+async function buildBoardWithConnectors(config) {
+	if (!config.connectorSettings || config.connectorSettings.mode === "off") return buildDirectModel(config);
+	const plan = planConnectors(config);
+	if (!plan.supported) return buildDirectModel(config);
+	const packed = plan.settings.mode === "packed";
+	const positions = packed ? plan.packed : plan.positions;
+	if (!positions.length && !packed) throw new Error("No connectors selected for this export.");
+	const board = packed ? await buildDirectModel(config) : null;
+	if (!positions.length) return board;
+	const {Manifold, CrossSection} = await getManifoldApi();
+	const connector = buildEdgeConnector(CrossSection, plan.settings.clearance);
+	if (board) {
+		const envelope = Manifold.cube([CONNECTOR_LENGTH + 2, CONNECTOR_WIDTH + 2, 2.21], true)
+			.translate(0, 0, 1.105);
+		const envelopes = Manifold.union(positions.map(([x, y]) => envelope.translate(x, y, 0)));
+		if (board.intersect(envelopes).volume() > 0.001) {
+			throw new Error("Connectors need more space inside this board. Use Connectors only.");
+		}
+	}
+	const parts = positions.map(([x, y]) => connector.translate(x, y, 0));
+	return Manifold.union(board ? [board, ...parts] : parts);
+}
+
 export async function renderOpenGridBoardPreviewMesh(config) {
-	const model = await buildDirectModel(config);
+	const model = await buildBoardWithConnectors(config);
 	return {
 		mesh: buildPreviewMesh(model),
 	};
@@ -875,7 +900,7 @@ export async function renderOpenGridBoardExport(
 	config,
 	format = "stl-binary",
 ) {
-	const model = await buildDirectModel(config);
+	const model = await buildBoardWithConnectors(config);
 
 	if (format === "3mf") {
 		const doc = await manifoldToGLTFDoc(model);
