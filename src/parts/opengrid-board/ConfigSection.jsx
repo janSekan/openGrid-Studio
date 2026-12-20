@@ -1,3 +1,4 @@
+import ConfigGroup from "../../components/ConfigGroup.jsx";
 import BorderSection from "./BorderSection.jsx";
 import ConnectorSection from "./ConnectorSection.jsx";
 import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
@@ -11,8 +12,6 @@ import {
 	FIELD_LABEL_CLASS,
 	FORM_LABEL_CLASS,
 	INPUT_CLASS,
-	SECTION_CLASS,
-	SECTION_TITLE_CLASS,
 	TOGGLE_LABEL_CLASS,
 } from "../../ui-styles.js";
 
@@ -81,8 +80,7 @@ export default function OpenGridBoardConfigSection({ section }) {
 
 	return (
 		<>
-			<div class="grid gap-4">
-				<div class={SECTION_TITLE_CLASS}>Shape Helpers</div>
+			<ConfigGroup title="Shape Helpers" expanded>
 				<div class="grid grid-cols-2 gap-3">
 					<div class="grid gap-1">
 						<label class={FORM_LABEL_CLASS}>Width</label>
@@ -173,10 +171,9 @@ export default function OpenGridBoardConfigSection({ section }) {
 						Apply
 					</button>
 				</div>
-			</div>
+			</ConfigGroup>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Presets</div>
+			<ConfigGroup title="Presets" expanded>
 				<div class="flex flex-wrap gap-2">
 					{[
 						{ label: "Screws", mode: "holes_all" },
@@ -189,10 +186,9 @@ export default function OpenGridBoardConfigSection({ section }) {
 						</button>
 					))}
 				</div>
-			</div>
+			</ConfigGroup>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Board Type</div>
+			<ConfigGroup title="Board Type" expanded>
 				<div class="flex gap-4">
 					{["Full", "Lite", "Heavy"].map((v) => (
 						<label class="flex items-center gap-2 cursor-pointer group">
@@ -208,14 +204,13 @@ export default function OpenGridBoardConfigSection({ section }) {
 						</label>
 					))}
 				</div>
-			</div>
+			</ConfigGroup>
 
 			<ConnectorSection settings={signals.connectorSettings} plan={signals.connectorPlan}/>
 			<BorderSection settings={signals.connectorSettings} strips={signals.borderPlan}
 				supported={compatibilityComputed(() => signals.connectorPlan.value.supported)}/>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Stacking</div>
+			<ConfigGroup title="Stacking">
 				<If condition={() => stackCountValue.value > 1}>{() =>
 					<p class="text-xs text-slate-600 dark:text-slate-300">{compatibilityComputed(() =>
 						stackingMethod.value === "Interface Layer"
@@ -289,10 +284,9 @@ export default function OpenGridBoardConfigSection({ section }) {
 						/>
 					</div>
 				</div>
-			</div>
+			</ConfigGroup>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Screws</div>
+			<ConfigGroup title="Screws">
 				<If condition={() => fullOrLite.value === "Lite"}>{() =>
 					<button type="button" class={CHIP_BUTTON_CLASS}
 						on:click={() => applyScrewPreset(LITE_REFERENCE_SCREWS)}>David D Lite screw profile</button>
@@ -353,12 +347,11 @@ export default function OpenGridBoardConfigSection({ section }) {
 					/>
 					Countersunk
 				</label>
-			</div>
+			</ConfigGroup>
 
 			<If condition={fullOrLite.eq("Full")}>
 				{() => (
-					<div class={SECTION_CLASS}>
-						<div class={SECTION_TITLE_CLASS}>Backside Screws</div>
+					<ConfigGroup title="Backside Screws">
 						<label class={TOGGLE_LABEL_CLASS}>
 							<input
 								type="checkbox"
@@ -414,14 +407,13 @@ export default function OpenGridBoardConfigSection({ section }) {
 							/>
 							Backside countersunk
 						</label>
-					</div>
+					</ConfigGroup>
 				)}
 			</If>
 
 			<If condition={fullOrLite.eq("Lite")}>
 				{() => (
-					<div class={SECTION_CLASS}>
-						<div class={SECTION_TITLE_CLASS}>Adhesive Base</div>
+					<ConfigGroup title="Adhesive Base">
 						<label class={TOGGLE_LABEL_CLASS}>
 							<input
 								type="checkbox"
@@ -448,12 +440,11 @@ export default function OpenGridBoardConfigSection({ section }) {
 								}
 							/>
 						</div>
-					</div>
+					</ConfigGroup>
 				)}
 			</If>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Dimensions</div>
+			<ConfigGroup title="Dimensions">
 				<CompatibilityUnlock unlocked={compatibilityUnlocked} nonstandard={compatibilityComputed(() =>
 					tileSizeValue.value !== 28 || tileThicknessValue.value !== 6.8 ||
 					liteTileThicknessValue.value !== 4 || heavyTileThicknessValue.value !== 13.8 ||
@@ -529,10 +520,9 @@ export default function OpenGridBoardConfigSection({ section }) {
 						</If>
 					))}
 				</div>
-			</div>
+			</ConfigGroup>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Quality</div>
+			<ConfigGroup title="Quality">
 				<div class="grid grid-cols-2 gap-x-4 gap-y-3">
 					<div class="grid gap-1">
 						<label class={FIELD_LABEL_CLASS}>Segments</label>
@@ -552,7 +542,7 @@ export default function OpenGridBoardConfigSection({ section }) {
 						/>
 					</div>
 				</div>
-			</div>
+			</ConfigGroup>
 
 		</>
 	);

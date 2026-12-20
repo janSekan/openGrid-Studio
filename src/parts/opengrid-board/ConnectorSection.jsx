@@ -1,14 +1,14 @@
+import ConfigGroup from "../../components/ConfigGroup.jsx";
 import { $, If } from "refui";
 import BoundSelect from "../../components/BoundSelect.jsx";
-import { COMPACT_INPUT_CLASS, SECTION_CLASS, SECTION_TITLE_CLASS } from "../../ui-styles.js";
+import { COMPACT_INPUT_CLASS } from "../../ui-styles.js";
 import { CONNECTOR_SIDES, MAX_CONNECTOR_COUNT, normalizeConnectorSettings } from "./connectors.js";
 
 export default function ConnectorSection({ settings, plan }) {
 	const update = patch => { settings.value = normalizeConnectorSettings({...settings.value, ...patch}); };
 	const count = $(() => settings.value.count ?? "");
 	const mode = $(() => settings.value.mode === "border" ? "off" : settings.value.mode);
-	return <div class={SECTION_CLASS}>
-		<div class={SECTION_TITLE_CLASS}>Connectors</div>
+	return <ConfigGroup title="Connectors">
 		<If condition={$(() => plan.value.supported)}>{() => <>
 			<label class="grid gap-1 text-xs">Connector output
 				<BoundSelect class={COMPACT_INPUT_CLASS} value={mode}
@@ -71,5 +71,5 @@ export default function ConnectorSection({ settings, plan }) {
 		<If condition={$(() => !plan.value.supported)}>{() =>
 			<p class="text-xs">Connector export is available for Full and Lite boards.</p>
 		}</If>
-	</div>;
+	</ConfigGroup>;
 }

@@ -1,3 +1,4 @@
+import ConfigGroup from "./ConfigGroup.jsx";
 import CompatibilityUnlock from "./CompatibilityUnlock.jsx";
 import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui";
 import { $, For, If } from "refui";
@@ -13,8 +14,6 @@ import {
 	FIELD_LABEL_CLASS,
 	FORM_LABEL_CLASS,
 	INPUT_CLASS,
-	SECTION_CLASS,
-	SECTION_TITLE_CLASS,
 } from "../ui-styles.js";
 
 export default function PipewareConfigSection({ section }) {
@@ -71,8 +70,7 @@ export default function PipewareConfigSection({ section }) {
 
 	return (
 		<>
-			<div class="grid gap-4">
-				<div class={SECTION_TITLE_CLASS}>Board Size</div>
+			<ConfigGroup title="Board Size" expanded>
 				<div class="grid grid-cols-2 gap-3">
 					<div class="grid gap-1">
 						<label class={FORM_LABEL_CLASS}>Width</label>
@@ -133,10 +131,9 @@ export default function PipewareConfigSection({ section }) {
 						/>
 					</div>
 				</div>
-			</div>
+			</ConfigGroup>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Part Selection</div>
+			<ConfigGroup title="Part Selection" expanded>
 				<div class="grid grid-cols-2 gap-2">
 					{PIPEWARE_FEATURE_OPTIONS.map((option) => (
 						<button
@@ -224,10 +221,9 @@ export default function PipewareConfigSection({ section }) {
 					its config here for future placements. Tap the selected part again to
 					rotate it. Right click/long press to remove a part.
 				</p>
-			</div>
+			</ConfigGroup>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Grip fit</div>
+			<ConfigGroup title="Grip fit">
 				<label class="grid gap-1">
 					<span class={FIELD_LABEL_CLASS}>Channel flare (mm, both walls)</span>
 					<input type="number" class={COMPACT_INPUT_CLASS} min="0" max={PIPEWARE_MAX_GRIP_ALLOWANCE}
@@ -243,10 +239,9 @@ export default function PipewareConfigSection({ section }) {
 					{$(() => "Mounting width, one tile: " +
 						(tileSizeValue.value - 1.6 + pipewareGripAllowance.value).toFixed(2) + " mm." )}
 				</p>
-			</div>
+			</ConfigGroup>
 
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Dimensions & Quality</div>
+			<ConfigGroup title="Dimensions & Quality">
 				<div class="grid grid-cols-2 gap-3">
 					<div class="col-span-2">
 						<CompatibilityUnlock unlocked={compatibilityUnlocked} nonstandard={compatibilityComputed(() => tileSizeValue.value !== 28)}/>
@@ -288,7 +283,7 @@ export default function PipewareConfigSection({ section }) {
 						/>
 					</div>
 				</div>
-			</div>
+			</ConfigGroup>
 
 		</>
 	);

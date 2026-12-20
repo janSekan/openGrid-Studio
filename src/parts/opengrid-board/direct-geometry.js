@@ -11,6 +11,7 @@ import {
 } from "../../placement-data.js";
 import {
 	buildConnectorCut,
+	CONNECTOR_CUTOUT_HEIGHT,
 	getConnectorCutZ,
 } from "../shared/geometry/connector-cutout.js";
 import {
@@ -872,19 +873,31 @@ async function buildBorderStrips(config, depth) {
 	if (!strips.length) throw new Error("Select at least one outside edge for the borders.");
 	const {Manifold, CrossSection} = await getManifoldApi();
 	const thickness = config.fullOrLite === "Lite" ? config.liteTileThicknessValue : config.tileThicknessValue;
-	const pocketZ = getConnectorCutZ(config.fullOrLite, thickness);
-	if (pocketZ - 1.2 <= 0 || pocketZ + 1.2 >= thickness) {
+	// Centre the pocket and span both board-facing heights so the strip
+	// can be flipped upside down without moving the connector.
+	const pocketZ = thickness / 2;
+	const boardPocketZ = getConnectorCutZ(config.fullOrLite, thickness);
+	const pocketHeight = CONNECTOR_CUTOUT_HEIGHT + 2 * Math.abs(pocketZ - boardPocketZ);
+	if (pocketHeight >= thickness) {
 		throw new Error("The board thickness leaves no material above or below the connector pockets.");
 	}
-	const pocket = buildConnectorCut(Manifold, CrossSection, config.circleSegmentsValue).rotate(0,0,90);
+	const pocket = buildConnectorCut(Manifold, CrossSection, config.circleSegmentsValue)
+		.scale([1, 1, pocketHeight / CONNECTOR_CUTOUT_HEIGHT]).rotate(0, 0, 90);
 	const parts = strips.map(({length, left, right, pockets, fillStart, fillEnd}, index) => {
 		const end = length - right;
 		const span = end - left;
 		const filler = Math.min(BOARD_CORNER_CHAMFER - Math.SQRT2 * BORDER_CHAMFER_CLEARANCE, span / 2);
-		const outline = [[left, 0]];
-		if (fillStart) outline.push([left, -filler], [left + filler, 0]);
-		if (fillEnd) outline.push([end - filler, 0], [end, -filler]);
-		outline.push([end, 0], [length, depth], [0, depth]);
+		const outline = left && fillStart ? [] : [[left, 0]];
+		if (fillStart) {
+			const inward = left ? filler / 2 : 0;
+			outline.push([left + inward, -(filler - inward)], [left + filler, 0]);
+		}
+		if (fillEnd) {
+			const inward = right ? filler / 2 : 0;
+			outline.push([end - filler, 0], [end - inward, -(filler - inward)]);
+		}
+		if (!right || !fillEnd) outline.push([end, 0]);
+		outline.push([length, depth], [0, depth]);
 		const body = new CrossSection([outline]).extrude(thickness);
 		const cuts = pockets.map(x => pocket.translate(x, -0.005, pocketZ));
 		const strip = cuts.length ? body.subtract(Manifold.union(cuts)) : body;

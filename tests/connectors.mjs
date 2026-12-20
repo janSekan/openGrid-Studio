@@ -43,3 +43,15 @@ for (const [fullOrLite, thickness] of [["Lite",4],["Full",6.8]]) {
 	const top = planBorders({...config, connectorSettings:{mode:"border",borderSides:["Top"]}});
 	assert.deepEqual(top, [{side:"Top",length:56,left:0,right:0,pockets:[28],fillStart:true,fillEnd:true}]);
 }
+
+for (const [fullOrLite, thickness] of [["Lite",4],["Full",6.8]]) {
+	const config = {...defaults, exportGrid, fullOrLite, connectorSettings:{
+		mode:"border", borderStandalone:true, borderCells:3, borderSides:[],
+	}};
+	assert.deepEqual(planBorders(config), [{
+		side:"Standalone", length:98, left:7, right:7, pockets:[35,63],
+		fillStart:true, fillEnd:true,
+	}]);
+	const {mesh} = await renderOpenGridBoardPreviewMesh(config);
+	assert.deepEqual(mesh.bounds.max, [98,7,thickness]);
+}

@@ -1,3 +1,4 @@
+import ConfigGroup from "../../components/ConfigGroup.jsx";
 import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
 import { $, signal, If, For } from "refui";
 import BoundSelect from "../../components/BoundSelect.jsx";
@@ -41,8 +42,7 @@ function Panel({section}) {
 			<option value="calibration">Calibration plate</option>
 		</BoundSelect>
 		<If condition={$(() => mode.value !== "calibration")}>{() =>
-			<section class="grid gap-3 border-t border-slate-400/25 pt-4">
-				<div class={SECTION_TITLE_CLASS}>Main dimensions</div>
+			<ConfigGroup title="Main dimensions" expanded>
 				<div class="grid grid-cols-2 gap-3">
 					<If condition={$(() => mode.value === "plate")}>{() => <>
 						<Field state={state} name="width" label="Min width (mm)"/>
@@ -51,18 +51,20 @@ function Panel({section}) {
 					</>}</If>
 					<Field state={state} name="length" label="Slot length (mm)"/>
 				</div>
-				<div class={SECTION_TITLE_CLASS}>Slots</div>
+			</ConfigGroup>}
+		</If>
+		<If condition={$(() => mode.value !== "calibration")}>{() =>
+			<ConfigGroup title="Slots" expanded>
 				<CompatibilityUnlock unlocked={unlocked} nonstandard={$(() => state.value.pitch !== 28)}/>
 				<div class="grid grid-cols-2 gap-3">
 					<Field state={state} name="count" label="Slots"/>
 					<Field state={state} name="pitch" label="Pitch (mm)" locked={$(() => !unlocked.value)}/>
 					<Field state={state} name="clearance" label="Clearance (mm)" step={0.05}/>
 				</div>
-			</section>}
+			</ConfigGroup>}
 		</If>
 		<If condition={$(() => mode.value === "plate")}>{() =>
-			<section class="grid gap-3 border-t border-slate-400/25 pt-4">
-				<div class={SECTION_TITLE_CLASS}>Mounting holes</div>
+			<ConfigGroup title="Mounting holes">
 				<div class="grid grid-cols-2 gap-3">
 					<label class="grid gap-1 text-xs">Recess type
 						<BoundSelect class={COMPACT_INPUT_CLASS} value={holeType}
@@ -93,7 +95,7 @@ function Panel({section}) {
 						}</If>
 					</>}</If>
 				</div>
-			</section>}
+			</ConfigGroup>}
 		</If>
 		<div class="grid gap-2 text-sm rounded-xl p-3 bg-slate-100 dark:bg-slate-800">
 			<span role="alert" class="text-red-600 dark:text-red-300">{$(() => plan.value.holeError)}</span>

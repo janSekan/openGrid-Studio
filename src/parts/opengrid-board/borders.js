@@ -13,6 +13,19 @@ export function planBorders(config) {
 	const horizontal = side => side === "Top" || side === "Bottom";
 	const sideUsesCorner = (side, x, y) => settings.borderSides.includes(side) && (grid[y]?.[x] & TILE_BIT);
 	if (!["Full", "Lite"].includes(config.fullOrLite)) return strips;
+	if (settings.borderStandalone) {
+		const extension = settings.borderCorners ? settings.borderDepth : 0;
+		return [{
+			side: "Standalone",
+			length: settings.borderCells * tileSize + 2 * extension,
+			left: extension,
+			right: extension,
+			pockets: Array.from({ length: settings.borderCells - 1 }, (_, i) =>
+				extension + (i + 1) * tileSize),
+			fillStart: settings.borderFillChamfers,
+			fillEnd: settings.borderFillChamfers,
+		}];
+	}
 
 	for (const side of CONNECTOR_SIDES.filter(side => settings.borderSides.includes(side))) {
 		const across = horizontal(side);
@@ -50,9 +63,8 @@ export function planBorders(config) {
 			const isChamfered = index => Boolean(
 				(across ? grid[wallRow]?.[index] : grid[index]?.[wallCol]) & CHAMFER_BIT,
 			);
-			// A corner shared by two mitred strips gets a single filler on the horizontal strip.
-			const fillStart = settings.borderFillChamfers && isChamfered(start) && (!miterStart || across);
-			const fillEnd = settings.borderFillChamfers && isChamfered(end) && (!miterEnd || across);
+			const fillStart = settings.borderFillChamfers && isChamfered(start);
+			const fillEnd = settings.borderFillChamfers && isChamfered(end);
 			const pockets = [];
 			for (let i = start + 1; i < end; i++) {
 				if (enabledPockets.has(i)) pockets.push(left + (i - start) * tileSize);

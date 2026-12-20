@@ -1,3 +1,4 @@
+import ConfigGroup from "../../components/ConfigGroup.jsx";
 import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
 import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui";
 import { $ } from "refui";
@@ -59,8 +60,7 @@ export default function PicaRailConfigSection({ section }) {
 					Extend ends
 				</label>
 			</div>
-			<div class={SECTION_CLASS}>
-				<div class={SECTION_TITLE_CLASS}>Dimensions & Quality</div>
+			<ConfigGroup title="Dimensions & Quality">
 				<CompatibilityUnlock unlocked={compatibilityUnlocked}
 					nonstandard={compatibilityComputed(() => openGridTileSizeValue.value !== 28)}/>
 				<div class="grid grid-cols-2 gap-3">
@@ -103,7 +103,7 @@ export default function PicaRailConfigSection({ section }) {
 						/>
 					</div>
 				</div>
-			</div>
+			</ConfigGroup>
 			<div class={SECTION_CLASS}>
 				<div class="grid gap-1">
 					<label class={FIELD_LABEL_CLASS}>Effective Rail Length</label>
