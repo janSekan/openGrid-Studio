@@ -53,9 +53,13 @@ export default function PipewareConfigSection({ section }) {
 		return selectedPlacement ? selectedPlacement.params : activeConfig.params;
 	});
 	const hasSelectedPlacement = $(() => !!pipewareSelectedPlacement.value);
-	const currentFeatureFields = $(
-		() => PIPEWARE_PARAM_FIELDS[currentFeatureType.value] ?? PIPEWARE_PARAM_FIELDS.I,
-	);
+	const currentFeatureFields = $(() => {
+		const type = currentFeatureType.value;
+		return (PIPEWARE_PARAM_FIELDS[type] ?? PIPEWARE_PARAM_FIELDS.I).map(field => ({
+			...field,
+			renderKey: type + ":" + field.key,
+		}));
+	});
 
 	const commitFeatureField = (event, key, value) => {
 		const input = event.currentTarget;
@@ -162,7 +166,7 @@ export default function PipewareConfigSection({ section }) {
 				</If>
 				<div class="grid gap-3">
 					<div class="grid grid-cols-2 gap-3">
-						<For entries={currentFeatureFields} track="key">
+						<For entries={currentFeatureFields} track="renderKey">
 							{({ item }) => {
 								const value = $(
 									() =>
