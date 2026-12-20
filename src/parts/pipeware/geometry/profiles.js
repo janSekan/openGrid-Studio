@@ -62,10 +62,10 @@ export function getPipewareChannelWidth(tileSize, widthUnits) {
 	);
 }
 
-function createPipewareOuterPoints(widthMM, heightMM) {
+function createPipewareOuterPoints(widthMM, heightMM, flare = 0) {
 	const topZ = PIPEWARE_TOP_CHAMFER + Math.max(0, heightMM);
 	return [
-		[-widthMM / 2, topZ],
+		[-(widthMM + flare) / 2, topZ],
 		[-widthMM / 2, PIPEWARE_TOP_CHAMFER],
 		[-widthMM / 2 + PIPEWARE_TOP_CHAMFER, 0],
 		[-widthMM / 2 + PIPEWARE_TOP_CHAMFER + PIPEWARE_MIN_WALL, 0],
@@ -86,32 +86,30 @@ function createPipewareOuterPoints(widthMM, heightMM) {
 		[widthMM / 2 - PIPEWARE_TOP_CHAMFER - PIPEWARE_MIN_WALL, 0],
 		[widthMM / 2 - PIPEWARE_TOP_CHAMFER, 0],
 		[widthMM / 2, PIPEWARE_TOP_CHAMFER],
-		[widthMM / 2, topZ],
+		[(widthMM + flare) / 2, topZ],
 	];
 }
 
-export function createPipewareOuterProfile(widthMM, heightMM) {
-	const outer = createPipewareOuterPoints(widthMM, heightMM);
+export function createPipewareOuterProfile(widthMM, heightMM, flare = 0) {
+	const outer = createPipewareOuterPoints(widthMM, heightMM, flare);
 	return polygonArea(outer) >= 0 ? outer : outer.reverse();
 }
 
-export function createPipewareInnerCutProfile(widthMM, heightMM) {
-	const cutTopZ =
-		PIPEWARE_TOP_CHAMFER +
-		Math.max(0, heightMM) +
-		PIPEWARE_BASE_HEIGHT +
-		PIPEWARE_BOOLEAN_OVERLAP;
-	const outer = createPipewareOuterPoints(widthMM, heightMM);
+export function createPipewareInnerCutProfile(widthMM, heightMM, flare = 0) {
+	const wallTop = PIPEWARE_TOP_CHAMFER + Math.max(0, heightMM);
+	const cutTop = wallTop + PIPEWARE_BASE_HEIGHT + PIPEWARE_BOOLEAN_OVERLAP;
+	const outer = createPipewareOuterPoints(widthMM, heightMM, flare);
 	const inner = offsetPolygonInward(outer, PIPEWARE_SNAP_WALL_THICKNESS);
-	if (inner.length >= 2) {
-		inner[0] = [inner[0][0], cutTopZ];
-		inner[inner.length - 1] = [inner[inner.length - 1][0], cutTopZ];
-	}
-	const cleanInner =
-		inner.length >= 10
-			? [inner[0], inner[1], inner[2], inner[7], inner[8], inner[9]]
-			: inner;
-	return polygonArea(cleanInner) >= 0 ? cleanInner : cleanInner.reverse();
+	const left = inner[0][0];
+	const right = inner[9][0];
+	const profile = [
+		[left, cutTop],
+		...(flare ? [[left, wallTop]] : []),
+		inner[1], inner[2], inner[7], inner[8],
+		...(flare ? [[right, wallTop]] : []),
+		[right, cutTop],
+	];
+	return polygonArea(profile) >= 0 ? profile : profile.reverse();
 }
 
 export function createPipewareProfile(widthMM, heightMM) {
@@ -126,7 +124,7 @@ export function createPipewareProfile(widthMM, heightMM) {
 	return polygonArea(profile) >= 0 ? profile : profile.reverse();
 }
 
-export function createPipewareGripProfile(widthMM, side, heightMM, gripAllowance = 0) {
+export function createPipewareGripProfile(widthMM, side, heightMM, flare = 0) {
 	const z0 = PIPEWARE_TOP_CHAMFER + Math.max(0, heightMM);
 	const points = [
 		[PIPEWARE_SNAP_CAPTURE_STRENGTH, -PIPEWARE_BOOLEAN_OVERLAP],
@@ -134,11 +132,11 @@ export function createPipewareGripProfile(widthMM, side, heightMM, gripAllowance
 			PIPEWARE_SNAP_CAPTURE_STRENGTH,
 			PIPEWARE_BASE_HEIGHT - PIPEWARE_SNAP_WALL_THICKNESS,
 		],
-		[-gripAllowance / 2, PIPEWARE_BASE_HEIGHT - PIPEWARE_SNAP_WALL_THICKNESS / 2],
-		[-gripAllowance / 2, PIPEWARE_BASE_HEIGHT - PIPEWARE_GRIP_TOP_CHAMFER],
+		[0, PIPEWARE_BASE_HEIGHT - PIPEWARE_SNAP_WALL_THICKNESS / 2],
+		[0, PIPEWARE_BASE_HEIGHT - PIPEWARE_GRIP_TOP_CHAMFER],
 		[PIPEWARE_SNAP_CAPTURE_STRENGTH, PIPEWARE_BASE_HEIGHT],
 		[PIPEWARE_SNAP_WALL_THICKNESS, PIPEWARE_BASE_HEIGHT],
 		[PIPEWARE_SNAP_WALL_THICKNESS, -PIPEWARE_BOOLEAN_OVERLAP],
-	].map(([offset, z]) => [side * (widthMM / 2 - offset), z0 + z]);
+	].map(([offset, z]) => [side * ((widthMM + flare) / 2 - offset), z0 + z]);
 	return polygonArea(points) >= 0 ? points : points.reverse();
 }

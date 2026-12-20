@@ -135,16 +135,16 @@ function getPipewareBridgeOpeningCutZOffsetAtPlacementPoint(placement, base, poi
 	return getPipewareBridgeOpeningCutZOffsetAtX(base, basePoint.x);
 }
 
-function createPipewareBridgeAwareOuterProfile(widthMM, height, station, zOffset) {
+function createPipewareBridgeAwareOuterProfile(widthMM, height, station, zOffset, flare) {
 	return shiftProfileZ(
-		createPipewareOuterProfile(widthMM, height),
+		createPipewareOuterProfile(widthMM, height, flare),
 		zOffset + (station?.zOffset ?? 0),
 	);
 }
 
-function createPipewareBridgeAwareInnerCutProfile(widthMM, height, station, zOffset) {
+function createPipewareBridgeAwareInnerCutProfile(widthMM, height, station, zOffset, flare) {
 	return shiftProfileZ(
-		createPipewareInnerCutProfile(widthMM, height),
+		createPipewareInnerCutProfile(widthMM, height, flare),
 		zOffset + (station?.zOffset ?? 0),
 	);
 }
@@ -179,28 +179,28 @@ function getPipewareBridgeEndBottomChamfer(widthMM, topZ, bottomZ, lengthMM) {
 	);
 }
 
-function createPipewareBridgeOuterProfile(widthMM, bridgeHeight, bottomZ) {
+function createPipewareBridgeOuterProfile(widthMM, bridgeHeight, bottomZ, flare) {
 	const topZ = getPipewareWallTopZ(bridgeHeight);
 	const chamfer = getPipewareBridgeBottomChamfer(widthMM, topZ, bottomZ);
 	return orientProfile([
-		[-widthMM / 2, topZ],
+		[-(widthMM + flare) / 2, topZ],
 		[-widthMM / 2, bottomZ + chamfer],
 		[-widthMM / 2 + chamfer, bottomZ],
 		[widthMM / 2 - chamfer, bottomZ],
 		[widthMM / 2, bottomZ + chamfer],
-		[widthMM / 2, topZ],
+		[(widthMM + flare) / 2, topZ],
 	]);
 }
 
-function createPipewareBridgeShellCutProfile(widthMM, bridgeHeight, bottomZ) {
-	const outer = createPipewareBridgeOuterProfile(widthMM, bridgeHeight, bottomZ);
+function createPipewareBridgeShellCutProfile(widthMM, bridgeHeight, bottomZ, flare) {
+	const outer = createPipewareBridgeOuterProfile(widthMM, bridgeHeight, bottomZ, flare);
 	const shellCut = offsetPolygonInward(outer, PIPEWARE_SNAP_WALL_THICKNESS);
 	return orientProfile(shellCut);
 }
 
-function createPipewareBridgeInnerCutProfile(widthMM, bridgeHeight, openingHeight) {
+function createPipewareBridgeInnerCutProfile(widthMM, bridgeHeight, openingHeight, flare) {
 	return shiftProfileZ(
-		createPipewareInnerCutProfile(widthMM, openingHeight),
+		createPipewareInnerCutProfile(widthMM, openingHeight, flare),
 		bridgeHeight - openingHeight,
 	);
 }
@@ -1978,7 +1978,7 @@ function buildPipewareChannelShellModel(
 				tileSize,
 				stations.widthUnits ?? base.params.widthUnits,
 			);
-			const profile = createPipewareOuterProfile(widthMM, height);
+			const profile = createPipewareOuterProfile(widthMM, height, base.gripAllowance);
 			if (stations.some((station) => station.zOffset)) {
 				return buildVariableProfileSweepMesh(
 					Manifold,
@@ -1990,6 +1990,7 @@ function buildPipewareChannelShellModel(
 							height,
 							station,
 							zOffset,
+							base.gripAllowance,
 						),
 					),
 					stations,
@@ -2031,6 +2032,7 @@ function buildPipewareChannelInnerCutModels(
 					stations.widthUnits ?? base.params.widthUnits,
 				),
 				height,
+				base.gripAllowance,
 			);
 			const extendedStations = extendStationsAlongPath(
 				stations,
@@ -2050,6 +2052,7 @@ function buildPipewareChannelInnerCutModels(
 							height,
 							station,
 							zOffset,
+							base.gripAllowance,
 						),
 					),
 					extendedStations,
@@ -2145,6 +2148,7 @@ function buildPipewareBridgePlacementModel(
 				widthMM,
 				height,
 				bridgeBottomZ + (station.bridgeBottomLift ?? 0),
+				base.gripAllowance,
 			),
 		),
 		stations,
@@ -2164,6 +2168,7 @@ function buildPipewareBridgePlacementModel(
 				widthMM,
 				height,
 				bridgeBottomZ + (station.bridgeBottomLift ?? 0),
+				base.gripAllowance,
 			),
 		),
 		shellCutStations,
@@ -2183,7 +2188,7 @@ function buildPipewareBridgePlacementModel(
 		Mesh,
 		triangulate,
 		innerStations.map(() =>
-			createPipewareBridgeInnerCutProfile(widthMM, height, openingHeight),
+			createPipewareBridgeInnerCutProfile(widthMM, height, openingHeight, base.gripAllowance),
 		),
 		innerStations,
 	);

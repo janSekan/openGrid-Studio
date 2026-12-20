@@ -229,7 +229,7 @@ export default function PipewareConfigSection({ section }) {
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Grip fit</div>
 				<label class="grid gap-1">
-					<span class={FIELD_LABEL_CLASS}>Extra grip width (mm, both sides)</span>
+					<span class={FIELD_LABEL_CLASS}>Channel flare (mm, both walls)</span>
 					<input type="number" class={COMPACT_INPUT_CLASS} min="0" max={PIPEWARE_MAX_GRIP_ALLOWANCE}
 						step="0.05" value={pipewareGripAllowance}
 						on:change={event => {
@@ -240,7 +240,7 @@ export default function PipewareConfigSection({ section }) {
 						}}/>
 				</label>
 				<p class="text-xs text-slate-600 dark:text-slate-300">
-					{$(() => "Straight grip width, one tile: " +
+					{$(() => "Mounting width, one tile: " +
 						(tileSizeValue.value - 1.6 + pipewareGripAllowance.value).toFixed(2) + " mm." )}
 				</p>
 			</div>

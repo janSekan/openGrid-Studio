@@ -25,6 +25,7 @@ export function buildPipewareExportFilename(config, formatMeta) {
 	);
 	const hash = shortHash(
 		JSON.stringify({
+			gripGeometry: "flared-walls",
 			gripAllowance: normalizePipewareGripAllowance(config.pipewareGripAllowance),
 			placements: config.pipewarePlacements ?? [],
 			activeFeatureConfig: config.pipewareActiveFeatureConfig ?? null,
