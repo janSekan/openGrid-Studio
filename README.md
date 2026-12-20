@@ -1,5 +1,6 @@
 # openGrid Studio
 
+[Local edition – projects, Docker, backups and updates](LOCAL.md)
 Design custom openGrid boards in the browser with fast 2D editing, realtime 3D preview, and direct STL or 3MF export.
 
 ## Features
