@@ -1,3 +1,5 @@
+import AttachmentSection from "./AttachmentSection.jsx";
+import { DEFAULT_ATTACHMENT } from "./attachment-settings.js";
 import ConfigGroup from "../../components/ConfigGroup.jsx";
 import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
 import { $, signal, If, For } from "refui";
@@ -8,9 +10,19 @@ import { defaults, limits, valid, layout } from "./model.js";
 
 function createController({initialConfig}) {
 	const state = signal(valid(initialConfig) ? {...defaults,...initialConfig} : {...defaults});
+	const source = signal(null);
+	const pose = signal({...DEFAULT_ATTACHMENT});
 	const config = () => ({...state.value});
-	return {state, plan: $(() => layout(state.value)), getConfigState:config,
-		buildExportConfig:config, applyConfig: c => { state.value = {...defaults,...c}; }};
+	return {
+		state, source, pose, plan: $(() => layout(state.value)), getConfigState:config,
+		buildExportConfig() {
+			const base = config();
+			if (base.mode !== "plate" || !source.value) return base;
+			const file = source.value;
+			return {...base, attachment:pose.value, sourceFile:file, sourceName:file.name};
+		},
+		applyConfig: c => { state.value = {...defaults,...c}; },
+	};
 }
 
 function Field({state, name, label, step = 1, locked}) {
@@ -29,7 +41,7 @@ function Field({state, name, label, step = 1, locked}) {
 }
 
 function Panel({section}) {
-	const {state,plan} = section;
+	const {state,plan,source,pose,openPreview} = section;
 	const unlocked = signal(false);
 	const mode = $(() => state.value.mode);
 	const holeType = $(() => state.value.holeType);
@@ -97,6 +109,9 @@ function Panel({section}) {
 				</div>
 			</ConfigGroup>}
 		</If>
+		<If condition={$(() => mode.value === "plate")}>{() =>
+			<AttachmentSection source={source} pose={pose} openPreview={openPreview}/>
+		}</If>
 		<div class="grid gap-2 text-sm rounded-xl p-3 bg-slate-100 dark:bg-slate-800">
 			<span role="alert" class="text-red-600 dark:text-red-300">{$(() => plan.value.holeError)}</span>
 			<strong>{$(() => {
@@ -155,9 +170,16 @@ export const part = {
 	id:MULTICONNECT.id, metadata:MULTICONNECT,
 	capabilities:{preview:true,exportFormats:["stl-binary","stl-ascii","3mf"],textExport:null},
 	createDefaultConfig:()=>({...defaults}), createController,
-	configPanel:{create:({partController})=>({Component:Panel,section:partController})},
+	configPanel:{create:({app, partController})=>({
+		Component:Panel,
+		section:{...partController,openPreview:app.actions.open3DPreview},
+	})},
 	editors:{preview2D:{create:editor}},
 	buildExportFilename(config,format) {
+		if (config.sourceFile) {
+			const name = config.sourceName.replace(/\.stl$/i, "").replace(/[^a-zA-Z0-9_-]+/g, "-");
+			return (name || "model") + "-multiconnect." + format.extension;
+		}
 		const c=layout(config);
 		return "multiconnect-"+c.mode+"-"+(c.mode==="calibration" ? "0.10-0.25" :
 			[c.width,c.height,c.thickness,c.count,c.pitch,c.length,c.clearance].join("_"))+(c.holes.length ? "-"+[c.holeType,c.screwDiameter,c.headDiameter,c.headHeight,c.holes.length/c.count].join("_") : "")+"."+format.extension;

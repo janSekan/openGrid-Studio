@@ -363,7 +363,6 @@ export default function App() {
 		partId: activePartId.value,
 		...(currentPartExportConfigState.value ?? {}),
 	}));
-	const previewConfigJson = $(() => JSON.stringify(exportConfig.value));
 	const exportText = $(() => {
 		const part = currentPart.value;
 		return part?.buildExportText ? part.buildExportText(exportConfig.value) : "";
@@ -534,6 +533,7 @@ export default function App() {
 				actions: {
 					switchActivePart,
 					clearConfiguration,
+					open3DPreview: () => { previewMode.value = "3d"; },
 					clampIntegerInput,
 					clampNumberInput,
 				},
@@ -667,7 +667,7 @@ export default function App() {
 
 	watch(() => {
 		const partId = activePartId.value;
-		const previewConfig = JSON.parse(previewConfigJson.value);
+		const previewConfig = exportConfig.value;
 		if (previewMode.value !== "3d" || !canPreview3D.value) {
 			cancelPreviewRender(false);
 			return;

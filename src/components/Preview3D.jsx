@@ -235,6 +235,7 @@ export default function Preview3D({ mesh, loading, error, theme, mobileLayout })
 	let positionBuffer = null
 	let normalBuffer = null
 	let vertexCount = 0
+	let attachmentStart = 0
 	let sceneCenter = [0, 0, 0]
 	let sceneRadius = 1
 	let sceneBoundsCorners = []
@@ -394,6 +395,7 @@ export default function Preview3D({ mesh, loading, error, theme, mobileLayout })
 		gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer)
 		gl.bufferData(gl.ARRAY_BUFFER, expandedNormals, gl.STATIC_DRAW)
 		vertexCount = indices.length
+		attachmentStart = meshData.attachmentIndexStart ?? vertexCount
 		pendingAutoFit = !hasAutoFit
 	}
 
@@ -611,7 +613,12 @@ export default function Preview3D({ mesh, loading, error, theme, mobileLayout })
 		gl.uniform3fv(glProgram.uniforms.baseDark, new Float32Array(baseDark))
 		gl.uniform3fv(glProgram.uniforms.baseLight, new Float32Array(baseLight))
 
-		gl.drawArrays(gl.TRIANGLES, 0, vertexCount)
+		gl.drawArrays(gl.TRIANGLES, 0, attachmentStart)
+		if (attachmentStart < vertexCount) {
+			gl.uniform3fv(glProgram.uniforms.baseDark, new Float32Array([0.45, 0.21, 0.09]))
+			gl.uniform3fv(glProgram.uniforms.baseLight, new Float32Array([0.96, 0.58, 0.27]))
+			gl.drawArrays(gl.TRIANGLES, attachmentStart, vertexCount - attachmentStart)
+		}
 	}
 
 	watch(() => {
