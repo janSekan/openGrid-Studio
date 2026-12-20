@@ -1,3 +1,4 @@
+import { planBorders } from "./borders.js";
 import { normalizeConnectorSettings, planConnectors } from "./connectors.js";
 import { $, signal } from "refui";
 import {
@@ -360,6 +361,7 @@ export function createOpenGridBoardController({ initialConfig, defaults }) {
 		signals: {
 			connectorSettings,
 			connectorPlan: $(() => planConnectors(buildExportConfig())),
+			borderPlan: $(() => planBorders(buildExportConfig())),
 			width,
 			height,
 			top1Text,

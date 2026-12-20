@@ -29,6 +29,7 @@ export function buildOpenGridBoardExportFilename(config, formatMeta) {
 		.toLowerCase();
 	const hash = shortHash(JSON.stringify(config));
 	const connectorMode = connectorExportMode(config);
+	if (connectorMode === "border") return `opengrid_${boardType}_borders_${hash}.${formatMeta.extension}`;
 	if (connectorMode && connectorMode !== "off") {
 		return `opengrid_${boardType}_${connectorMode}_connectors_${hash}.${formatMeta.extension}`;
 	}

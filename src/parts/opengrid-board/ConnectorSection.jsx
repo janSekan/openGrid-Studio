@@ -6,7 +6,7 @@ import { CONNECTOR_SIDES, MAX_CONNECTOR_COUNT, normalizeConnectorSettings } from
 export default function ConnectorSection({ settings, plan }) {
 	const update = patch => { settings.value = normalizeConnectorSettings({...settings.value, ...patch}); };
 	const count = $(() => settings.value.count ?? "");
-	const mode = $(() => settings.value.mode);
+	const mode = $(() => settings.value.mode === "border" ? "off" : settings.value.mode);
 	return <div class={SECTION_CLASS}>
 		<div class={SECTION_TITLE_CLASS}>Connectors</div>
 		<If condition={$(() => plan.value.supported)}>{() => <>

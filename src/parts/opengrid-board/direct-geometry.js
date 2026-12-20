@@ -1,3 +1,4 @@
+import { planBorders } from "./borders.js";
 import { planConnectors, CONNECTOR_LENGTH, CONNECTOR_WIDTH } from "./connectors.js";
 import { buildEdgeConnector } from "./connector-geometry.js";
 import { manifoldToGLTFDoc } from "manifold-3d/lib/scene-builder";
@@ -866,10 +867,30 @@ async function buildDirectModel(config) {
 	return model;
 }
 
+async function buildBorderStrips(config, depth) {
+	const strips = planBorders(config);
+	if (!strips.length) throw new Error("Select at least one outside edge for the borders.");
+	const {Manifold, CrossSection} = await getManifoldApi();
+	const thickness = config.fullOrLite === "Lite" ? config.liteTileThicknessValue : config.tileThicknessValue;
+	const pocketZ = getConnectorCutZ(config.fullOrLite, thickness);
+	if (pocketZ - 1.2 <= 0 || pocketZ + 1.2 >= thickness) {
+		throw new Error("The board thickness leaves no material above or below the connector pockets.");
+	}
+	const pocket = buildConnectorCut(Manifold, CrossSection, config.circleSegmentsValue).rotate(0,0,90);
+	const parts = strips.map(({length, pockets}, index) => {
+		const body = Manifold.cube([length, depth, thickness]);
+		const cuts = pockets.map(x => pocket.translate(x, -0.005, pocketZ));
+		const strip = cuts.length ? body.subtract(Manifold.union(cuts)) : body;
+		return strip.translate(0, index * (depth + 4), 0);
+	});
+	return Manifold.union(parts);
+}
+
 async function buildBoardWithConnectors(config) {
 	if (!config.connectorSettings || config.connectorSettings.mode === "off") return buildDirectModel(config);
 	const plan = planConnectors(config);
 	if (!plan.supported) return buildDirectModel(config);
+	if (plan.settings.mode === "border") return buildBorderStrips(config, plan.settings.borderDepth);
 	const packed = plan.settings.mode === "packed";
 	const positions = packed ? plan.packed : plan.positions;
 	if (!positions.length && !packed) throw new Error("No connectors selected for this export.");

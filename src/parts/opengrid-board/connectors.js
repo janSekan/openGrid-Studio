@@ -1,19 +1,22 @@
 import { buildPlacementData } from "../../placement-data.js";
 
 export const CONNECTOR_SIDES = ["Top", "Right", "Bottom", "Left"];
-const SIDE_FOR_ROTATION = { "-90": "Top", 180: "Right", 90: "Bottom", 0: "Left" };
+export const SIDE_FOR_ROTATION = { "-90": "Top", 180: "Right", 90: "Bottom", 0: "Left" };
 export const CONNECTOR_LENGTH = 10;
 export const CONNECTOR_WIDTH = 5;
 export const CONNECTOR_THICKNESS = 2.2;
 export const MAX_CONNECTOR_COUNT = 500;
 
 export function normalizeConnectorSettings(settings) {
-	const { mode, sides, count, clearance } = settings ?? {};
+	const { mode, sides, count, clearance, borderSides, borderDepth, borderCorners } = settings ?? {};
 	return {
-		mode: ["packed", "only", "overflow"].includes(mode) ? mode : "off",
+		mode: ["packed", "only", "overflow", "border"].includes(mode) ? mode : "off",
 		sides: Array.isArray(sides) ? CONNECTOR_SIDES.filter(side => sides.includes(side)) : [...CONNECTOR_SIDES],
 		count: Number.isFinite(count) ? Math.min(MAX_CONNECTOR_COUNT, Math.max(0, Math.round(count))) : null,
-		clearance: Number.isFinite(clearance) ? Math.min(0.35, Math.max(0, clearance)) : 0,
+		clearance: Number.isFinite(clearance) ? Math.min(0.35, Math.max(0, clearance)) : 0.1,
+		borderSides: Array.isArray(borderSides) ? CONNECTOR_SIDES.filter(side => borderSides.includes(side)) : [...CONNECTOR_SIDES],
+		borderDepth: Number.isFinite(borderDepth) ? Math.min(40, Math.max(6.2, borderDepth)) : 7,
+		borderCorners: borderCorners !== false,
 	};
 }
 

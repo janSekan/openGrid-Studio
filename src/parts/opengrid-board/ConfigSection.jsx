@@ -1,3 +1,4 @@
+import BorderSection from "./BorderSection.jsx";
 import ConnectorSection from "./ConnectorSection.jsx";
 import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
 import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui";
@@ -210,6 +211,8 @@ export default function OpenGridBoardConfigSection({ section }) {
 			</div>
 
 			<ConnectorSection settings={signals.connectorSettings} plan={signals.connectorPlan}/>
+			<BorderSection settings={signals.connectorSettings} strips={signals.borderPlan}
+				supported={compatibilityComputed(() => signals.connectorPlan.value.supported)}/>
 
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Stacking</div>

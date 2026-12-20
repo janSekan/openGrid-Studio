@@ -1,7 +1,8 @@
+import {planBorders} from "../src/parts/opengrid-board/borders.js";
 import assert from "node:assert/strict";
 import {getManifoldApi} from "../src/parts/shared/geometry/manifold-runtime.js";
 import {buildEdgeConnector} from "../src/parts/opengrid-board/connector-geometry.js";
-import {planConnectors} from "../src/parts/opengrid-board/connectors.js";
+import {planConnectors, normalizeConnectorSettings} from "../src/parts/opengrid-board/connectors.js";
 import {renderOpenGridBoardPreviewMesh} from "../src/parts/opengrid-board/direct-geometry.js";
 import {OPEN_GRID_BOARD_DEFAULT_CONFIG as defaults} from "../src/parts/opengrid-board/default-config.js";
 import {buildRectangleMask,applyPreset,sanitizeMask} from "../src/parts/opengrid-board/model.js";
@@ -29,4 +30,16 @@ for (const fullOrLite of ["Full", "Lite"]) {
 	assert.equal(overflow.packed.length, 8);
 	assert.equal(overflow.positions.length, 2);
 	assert.equal(planConnectors({...config, addAdhesiveBase:true}).packed.length, 0);
+}
+
+assert.equal(normalizeConnectorSettings().clearance, 0.1);
+assert.equal(normalizeConnectorSettings({clearance:0}).clearance, 0);
+for (const [fullOrLite, thickness] of [["Lite",4],["Full",6.8]]) {
+	const config = {...defaults, exportGrid, fullOrLite, width:2, height:2, connectorSettings:{mode:"border"}};
+	assert.deepEqual(planBorders(config).map(strip => [strip.length, strip.pockets]),
+		[[70,[35]],[56,[28]],[70,[35]],[56,[28]]]);
+	const {mesh} = await renderOpenGridBoardPreviewMesh(config);
+	assert.deepEqual(mesh.bounds.max, [70,40,thickness]);
+	const top = planBorders({...config, connectorSettings:{mode:"border",borderSides:["Top"]}});
+	assert.deepEqual(top, [{side:"Top",length:56,pockets:[28]}]);
 }
