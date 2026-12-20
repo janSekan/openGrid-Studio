@@ -5,6 +5,7 @@ import { PICARAIL_PART_ID } from "./picarail/constants.js";
 export const DEFAULT_WORKER_PART_ID = OPEN_GRID_BOARD_PART_ID;
 
 const WORKER_PART_LOADERS = new Map([
+	["multiconnect", () => import("./multiconnect/worker.js").then(m => m.worker)],
 	[
 		OPEN_GRID_BOARD_PART_ID,
 		() =>

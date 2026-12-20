@@ -37,7 +37,7 @@ with connection() as con:
 class Project(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(min_length=1, max_length=120)
-    part: Literal["opengrid-board", "picarail", "pipeware"]
+    part: Literal["opengrid-board", "picarail", "pipeware", "multiconnect"]
     config: dict
 
 

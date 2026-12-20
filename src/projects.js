@@ -1,3 +1,4 @@
+import { valid as validMulticonnect } from "./parts/multiconnect/model.js";
 import { listPartMetadata } from "./parts/index.js";
 
 const parts = listPartMetadata().map(p => p.id);
@@ -17,7 +18,8 @@ async function request(path = "", method = "GET", data) {
 function validate({part, config}) {
 	const size = n => Number.isInteger(n) && n > 0;
 	if (!parts.includes(part) || !config || typeof config !== "object" ||
-		(part !== "picarail" && (!size(config.width) || !size(config.height))) ||
+		(part === "multiconnect" && !validMulticonnect(config)) ||
+		(["opengrid-board", "pipeware"].includes(part) && (!size(config.width) || !size(config.height))) ||
 		(part === "pipeware" && !Array.isArray(config.pipewarePlacements)) ||
 		(part === "picarail" && !Array.isArray(config.screwHoleTiles)) ||
 		(part === "opengrid-board" && (!Array.isArray(config.maskGrid) ||

@@ -1,0 +1,33 @@
+export const defaults = {
+	mode: "plate", width: 84, height: 56, thickness: 6.5,
+	count: 3, pitch: 28, length: 42, clearance: 0.15,
+};
+
+export const limits = {
+	width: [28, 600], height: [28, 600], thickness: [5.5, 30],
+	count: [1, 16], pitch: [24, 60], length: [22, 597], clearance: [0.05, 0.4],
+};
+export const modes = ["plate", "negative", "calibration"];
+
+export function valid(c) {
+	return modes.includes(c.mode) && Object.entries(limits).every(([k,[min,max]]) =>
+		Number.isFinite(c[k]) && c[k] >= min && c[k] <= max) && Number.isInteger(c.count);
+}
+
+export function layout(config) {
+	if (!valid(config)) throw Error("Invalid Multiconnect settings");
+	const test = config.mode === "calibration";
+	const c = test ? {...defaults, mode: config.mode, width: 112, count: 4} : {...config};
+	// Preserve at least 3 mm beyond the closed end and 3.6 mm at each side.
+	c.width = Math.max(c.width, (c.count - 1) * c.pitch + 28);
+	c.height = Math.max(c.height, c.length + 3);
+	const slots = Array.from({length: c.count}, (_, i) => {
+		const gap = test ? [0.10, 0.15, 0.20, 0.25][i] : c.clearance;
+		return {
+			x: c.width / 2 + (i - (c.count - 1) / 2) * c.pitch,
+			gap, radius: 10 + gap, neck: 7.5 + gap,
+			stop: c.length - 10 - gap, depth: 4 + gap,
+		};
+	});
+	return {...c, slots};
+}

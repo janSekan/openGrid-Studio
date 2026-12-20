@@ -35,3 +35,23 @@ Back up first. In the source checkout fetch upstream, merge upstream/main,
 review and test before deploying. For a fresh clone of the fork, add upstream
 with `git remote add upstream https://github.com/ClassicOldSong/openGrid-Studio.git`.
 Use the same stack name and deployment directory to retain the volume.
+
+## Multiconnect Standard
+
+Choose Multiconnect in Part. Start with Calibration plate (112 × 56 × 6.5 mm).
+Print flat, engraved side up, at 100%. Slide the intended head in from the open edge.
+The numbers are nominal side clearances in mm. Select the smallest clearance
+that slides freely on your printer. These straight, round-ended slots have no
+locking mechanism. Test the fit before use. They do not prevent sliding out.
+
+Mounting plate centres the slots and increases minimum dimensions as needed.
+Length includes the rounded end. Pitch is centre to centre (28 mm for openGrid).
+Negative tool exports the matching cutters only, with the narrow face at the
+top. Align this face with the mounting face and the open ends with an edge
+before subtracting. A slicer may centre imported parts independently.
+
+The profile is an independent Manifold construction for David D's Multiconnect
+interface. See the [openGrid assembly guide](https://www.opengrid.world/guides/quickstart/multiconnect/)
+and the [community dimension audit](https://github.com/nszceta/opengrid-build123/blob/main/docs/dimension-audit/multiconnect-profile-parts.md).
+No original meshes or external generator code are bundled.
+Run `node tests/multiconnect.mjs` after installing the frontend dependencies.
