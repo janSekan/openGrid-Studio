@@ -17,9 +17,10 @@ function createController({initialConfig}) {
 		state, source, pose, plan: $(() => layout(state.value)), getConfigState:config,
 		buildExportConfig() {
 			const base = config();
-			if (base.mode !== "plate" || !source.value) return base;
 			const file = source.value;
-			return {...base, attachment:pose.value, sourceFile:file, sourceName:file.name};
+			const attachment = pose.value;
+			if (base.mode !== "plate" || !file) return base;
+			return {...base, attachment, sourceFile:file, sourceName:file.name};
 		},
 		applyConfig: c => { state.value = {...defaults,...c}; },
 	};
