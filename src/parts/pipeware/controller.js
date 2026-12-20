@@ -765,7 +765,6 @@ export function createPipewareController({
 				(action.sceneDX / tileSize) * pipewareDragSession.normalX +
 				(action.sceneDY / tileSize) * pipewareDragSession.normalY;
 			const deltaUnits = Math.round(projectedDelta);
-			if (!deltaUnits) return;
 			const nextPlacements = updatePipewarePlacementParams(
 				pipewarePlacements.value,
 				pipewareDragSession.placement.id,
@@ -1115,6 +1114,7 @@ export function createPipewareController({
 	};
 
 	const updatePipewareFeatureParam = (key, rawValue) => {
+		if (!Number.isFinite(rawValue)) return false;
 		const selectedPlacement = pipewareSelectedPlacement.value;
 		if (!selectedPlacement) {
 			const nextConfig = updatePipewareFeatureConfig(
@@ -1122,10 +1122,10 @@ export function createPipewareController({
 				{ params: { [key]: rawValue } },
 			);
 			if (pipewareFeatureGeometrySticksOut(nextConfig.type, nextConfig.params)) {
-				return;
+				return false;
 			}
 			pipewareActiveFeatureConfig.value = nextConfig;
-			return;
+			return true;
 		}
 		const nextPlacements = updatePipewarePlacementParams(
 			pipewarePlacements.value,
@@ -1135,7 +1135,7 @@ export function createPipewareController({
 			height.value,
 			tileSizeValue.value,
 		);
-		if (!nextPlacements) return;
+		if (!nextPlacements) return false;
 		const nextPlacement = getPipewarePlacementById(
 			nextPlacements,
 			selectedPlacement.id,
@@ -1145,6 +1145,7 @@ export function createPipewareController({
 			pipewareActiveFeatureConfig.value =
 				createPipewareFeatureConfigFromPlacement(nextPlacement);
 		}
+		return true;
 	};
 
 	const deselectPipewarePlacement = () => {

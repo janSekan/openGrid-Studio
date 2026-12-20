@@ -19,6 +19,7 @@ import {
 
 export default function PipewareConfigSection({ section }) {
 	const compatibilityUnlocked = compatibilitySignal(false);
+	const rejectedEdit = compatibilitySignal(false);
 	const { constants, signals, actions } = section;
 	const { BOARD_DIMENSION_MIN, TILE_SIZE_MIN, THICKNESS_MIN, SEGMENTS_MIN } =
 		constants;
@@ -55,6 +56,14 @@ export default function PipewareConfigSection({ section }) {
 	const currentFeatureFields = $(
 		() => PIPEWARE_PARAM_FIELDS[currentFeatureType.value] ?? PIPEWARE_PARAM_FIELDS.I,
 	);
+
+	const commitFeatureField = (event, key, value) => {
+		const input = event.currentTarget;
+		const accepted = Number.isFinite(input.valueAsNumber) &&
+			updatePipewareFeatureParam(key, input.valueAsNumber);
+		input.value = value.value;
+		rejectedEdit.value = !accepted;
+	};
 
 	return (
 		<>
@@ -135,7 +144,10 @@ export default function PipewareConfigSection({ section }) {
 										: "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700",
 								].join(" "),
 							)}
-							on:click={() => setPipewareFeatureType(option.value)}
+							on:click={() => {
+								rejectedEdit.value = false;
+								setPipewareFeatureType(option.value);
+							}}
 						>
 							{option.label}
 						</button>
@@ -178,13 +190,9 @@ export default function PipewareConfigSection({ section }) {
 											min={min}
 											max={max}
 											step={item.step ?? 1}
-											value={value}
-											on:input={(event) =>
-												updatePipewareFeatureParam(
-													item.key,
-													event.target.value,
-												)
-											}
+											prop:value={value}
+											on:change={event => commitFeatureField(event, item.key, value)}
+											on:blur={event => { event.currentTarget.value = value.value; }}
 										/>
 									</div>
 								);
@@ -192,6 +200,11 @@ export default function PipewareConfigSection({ section }) {
 						</For>
 					</div>
 				</div>
+				<If condition={rejectedEdit}>{() =>
+					<p class="text-xs text-amber-700 dark:text-amber-300" role="status">
+						Value not applied. Enter a number that fits the board and avoids other parts.
+					</p>
+				}</If>
 				<If condition={hasSelectedPlacement}>
 					{() => (
 						<button
