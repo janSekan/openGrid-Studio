@@ -1,6 +1,7 @@
 import { createDefaultTileDimensions } from "../shared/tile-dimensions.js";
 import {
 	PIPEWARE_DEFAULT_BOARD_THICKNESS,
+	PIPEWARE_DEFAULT_GRIP_ALLOWANCE,
 	PIPEWARE_DEFAULT_EDITOR_STATE,
 } from "./constants.js";
 
@@ -10,6 +11,7 @@ export function createPipewareDefaultConfig() {
 		height: 16,
 		...createDefaultTileDimensions(),
 		pipewareBoardThicknessValue: PIPEWARE_DEFAULT_BOARD_THICKNESS,
+		pipewareGripAllowance: PIPEWARE_DEFAULT_GRIP_ALLOWANCE,
 		pipewarePlacements: [],
 		pipewareSelectedPlacementId:
 			PIPEWARE_DEFAULT_EDITOR_STATE.pipewareSelectedPlacementId,

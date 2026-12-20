@@ -1,3 +1,4 @@
+import { normalizePipewareGripAllowance } from "./constants.js";
 import { PIPEWARE_METADATA } from "./metadata.js";
 
 function shortHash(text) {
@@ -24,6 +25,7 @@ export function buildPipewareExportFilename(config, formatMeta) {
 	);
 	const hash = shortHash(
 		JSON.stringify({
+			gripAllowance: normalizePipewareGripAllowance(config.pipewareGripAllowance),
 			placements: config.pipewarePlacements ?? [],
 			activeFeatureConfig: config.pipewareActiveFeatureConfig ?? null,
 		}),

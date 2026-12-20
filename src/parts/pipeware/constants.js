@@ -334,3 +334,12 @@ export function getPipewareOpeningCutHalfWidth(tileSize) {
 export function getPipewareOpeningCutHalfWidthUnits(tileSize) {
 	return getPipewareOpeningCutHalfWidth(tileSize) / tileSize;
 }
+
+// Total widening across both retaining lips, in millimetres.
+export const PIPEWARE_DEFAULT_GRIP_ALLOWANCE = 1.6;
+export const PIPEWARE_MAX_GRIP_ALLOWANCE = 2.1;
+
+export function normalizePipewareGripAllowance(value) {
+	if (typeof value !== "number" || !Number.isFinite(value)) return PIPEWARE_DEFAULT_GRIP_ALLOWANCE;
+	return Math.max(0, Math.min(PIPEWARE_MAX_GRIP_ALLOWANCE, value));
+}

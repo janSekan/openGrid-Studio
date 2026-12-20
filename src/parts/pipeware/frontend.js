@@ -20,6 +20,7 @@ function createPipewareConfigPanel(context) {
 				width: pipeware.signals.width,
 				height: pipeware.signals.height,
 				tileSizeValue: pipeware.signals.tileSizeValue,
+				pipewareGripAllowance: pipeware.signals.pipewareGripAllowance,
 				pipewareBoardThicknessValue:
 					pipeware.signals.pipewareBoardThicknessValue,
 				circleSegmentsValue: pipeware.signals.circleSegmentsValue,

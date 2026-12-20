@@ -126,7 +126,7 @@ export function createPipewareProfile(widthMM, heightMM) {
 	return polygonArea(profile) >= 0 ? profile : profile.reverse();
 }
 
-export function createPipewareGripProfile(widthMM, side, heightMM) {
+export function createPipewareGripProfile(widthMM, side, heightMM, gripAllowance = 0) {
 	const z0 = PIPEWARE_TOP_CHAMFER + Math.max(0, heightMM);
 	const points = [
 		[PIPEWARE_SNAP_CAPTURE_STRENGTH, -PIPEWARE_BOOLEAN_OVERLAP],
@@ -134,8 +134,8 @@ export function createPipewareGripProfile(widthMM, side, heightMM) {
 			PIPEWARE_SNAP_CAPTURE_STRENGTH,
 			PIPEWARE_BASE_HEIGHT - PIPEWARE_SNAP_WALL_THICKNESS,
 		],
-		[0, PIPEWARE_BASE_HEIGHT - PIPEWARE_SNAP_WALL_THICKNESS / 2],
-		[0, PIPEWARE_BASE_HEIGHT - PIPEWARE_GRIP_TOP_CHAMFER],
+		[-gripAllowance / 2, PIPEWARE_BASE_HEIGHT - PIPEWARE_SNAP_WALL_THICKNESS / 2],
+		[-gripAllowance / 2, PIPEWARE_BASE_HEIGHT - PIPEWARE_GRIP_TOP_CHAMFER],
 		[PIPEWARE_SNAP_CAPTURE_STRENGTH, PIPEWARE_BASE_HEIGHT],
 		[PIPEWARE_SNAP_WALL_THICKNESS, PIPEWARE_BASE_HEIGHT],
 		[PIPEWARE_SNAP_WALL_THICKNESS, -PIPEWARE_BOOLEAN_OVERLAP],

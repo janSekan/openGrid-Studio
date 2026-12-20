@@ -26,6 +26,7 @@ import {
 import {
 	PIPEWARE_DEFAULT_BOARD_THICKNESS,
 	PIPEWARE_THICKNESS_MIN,
+	normalizePipewareGripAllowance,
 } from "./constants.js";
 
 const DEFAULT_PIPEWARE_EDITOR_STATE = createPipewareEditorStateDefaults();
@@ -393,6 +394,7 @@ export function createPipewareController({
 	const tileSizeValue = signal(
 		initialConfig.tileSizeValue ?? defaults.tileSizeValue,
 	);
+	const pipewareGripAllowance = signal(normalizePipewareGripAllowance(initialConfig.pipewareGripAllowance));
 	const pipewareBoardThicknessValue = signal(
 		resolvePipewareBoardThickness(initialConfig, defaults),
 	);
@@ -480,6 +482,7 @@ export function createPipewareController({
 	};
 
 	const applyConfig = (config, defaults) => {
+		pipewareGripAllowance.value = normalizePipewareGripAllowance(config.pipewareGripAllowance);
 		width.value = config.width ?? defaults.width;
 		height.value = config.height ?? defaults.height;
 		tileSizeValue.value = config.tileSizeValue ?? defaults.tileSizeValue;
@@ -511,6 +514,7 @@ export function createPipewareController({
 		width: width.value,
 		height: height.value,
 		tileSizeValue: tileSizeValue.value,
+		pipewareGripAllowance: pipewareGripAllowance.value,
 		pipewareBoardThicknessValue: pipewareBoardThicknessValue.value,
 		circleSegmentsValue: circleSegmentsValue.value,
 		pipewarePlacements: pipewarePlacements.value,
@@ -522,6 +526,7 @@ export function createPipewareController({
 		width: width.value,
 		height: height.value,
 		tileSizeValue: tileSizeValue.value,
+		pipewareGripAllowance: pipewareGripAllowance.value,
 		pipewareBoardThicknessValue: pipewareBoardThicknessValue.value,
 		circleSegmentsValue: circleSegmentsValue.value,
 		pipewarePlacements: pipewarePlacements.value,
@@ -1305,6 +1310,7 @@ export function createPipewareController({
 			width,
 			height,
 			tileSizeValue,
+			pipewareGripAllowance,
 			pipewareBoardThicknessValue,
 			circleSegmentsValue,
 			pipewarePlacements,

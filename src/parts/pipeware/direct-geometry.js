@@ -1,3 +1,4 @@
+import { normalizePipewareGripAllowance } from "./constants.js";
 import { GLTFNode, GLTFNodesToGLTFDoc } from "manifold-3d/lib/scene-builder";
 import { toArrayBuffer as export3mfToArrayBuffer } from "manifold-3d/lib/export-3mf";
 import {
@@ -772,7 +773,7 @@ function addStraightGripModels(
 		const endX = index + (gripSize + gripSpacing) / tileSize;
 		for (const side of [-1, 1]) {
 			const profile = shiftProfileZ(
-				createPipewareGripProfile(widthMM, side, height),
+				createPipewareGripProfile(widthMM, side, height, base.gripAllowance),
 				zOffset,
 			);
 			const grip = buildGripModel(
@@ -832,7 +833,7 @@ function addBridgeGripModels(
 				Manifold,
 				Mesh,
 				triangulate,
-				createPipewareGripProfile(widthMM, side, height),
+				createPipewareGripProfile(widthMM, side, height, base.gripAllowance),
 				buildStraightGripStations(
 					{ x: span.startX, y: centerY },
 					{ x: span.endX, y: centerY },
@@ -870,7 +871,7 @@ function addCornerGripModels(
 			const endX = index + (gripSize + gripSpacing) / tileSize;
 			for (const side of [-1, 1]) {
 				const profile = shiftProfileZ(
-					createPipewareGripProfile(widthMM, side, height),
+					createPipewareGripProfile(widthMM, side, height, base.gripAllowance),
 					zOffset,
 				);
 				const grip = buildGripModel(
@@ -901,7 +902,7 @@ function addCornerGripModels(
 			(gripSize + gripSpacing) / tileSize;
 		for (const side of [-1, 1]) {
 			const profile = shiftProfileZ(
-				createPipewareGripProfile(widthMM, side, height),
+				createPipewareGripProfile(widthMM, side, height, base.gripAllowance),
 				zOffset,
 			);
 			const grip = buildGripModel(
@@ -967,7 +968,7 @@ function addLineSegmentGripModels(
 		const end = interpolateLinePoint(segment, endDistance);
 		for (const side of [-1, 1]) {
 			const profile = shiftProfileZ(
-				createPipewareGripProfile(widthMM, side, height),
+				createPipewareGripProfile(widthMM, side, height, base.gripAllowance),
 				zOffset,
 			);
 			const grip = buildGripModel(
@@ -2240,8 +2241,9 @@ function buildPipewarePlacementModel(
 	tileSize,
 	height,
 	circleSegments,
+	gripAllowance,
 ) {
-	const base = getPlacementBaseDimensions(placement);
+	const base = {...getPlacementBaseDimensions(placement), gripAllowance};
 	if (base.type === "B") {
 		return buildPipewareBridgePlacementModel(
 			Manifold,
@@ -2371,6 +2373,7 @@ async function buildPipewarePlacementModels(config = {}) {
 		PIPEWARE_DEFAULT_CIRCLE_SEGMENTS,
 	);
 	const boardInnerHeight = resolvePipewareBoardInnerHeight(config);
+	const gripAllowance = normalizePipewareGripAllowance(config.pipewareGripAllowance);
 	const placements = (config.pipewarePlacements ?? [])
 		.map((placement) => normalizePipewarePlacement(placement))
 		.filter((placement) => placement.id);
@@ -2392,6 +2395,7 @@ async function buildPipewarePlacementModels(config = {}) {
 				tileSize,
 				height,
 				circleSegments,
+				gripAllowance,
 			);
 			const zShift = boardInnerHeight - height;
 			const anchoredModel =

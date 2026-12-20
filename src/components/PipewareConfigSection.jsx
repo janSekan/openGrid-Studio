@@ -3,6 +3,8 @@ import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui
 import { $, For, If } from "refui";
 import {
 	PIPEWARE_FEATURE_OPTIONS,
+	PIPEWARE_MAX_GRIP_ALLOWANCE,
+	normalizePipewareGripAllowance,
 	PIPEWARE_PARAM_FIELDS,
 	PIPEWARE_PARAM_LIMITS,
 } from "../parts/pipeware/constants.js";
@@ -24,6 +26,7 @@ export default function PipewareConfigSection({ section }) {
 		width,
 		height,
 		tileSizeValue,
+		pipewareGripAllowance,
 		pipewareBoardThicknessValue,
 		circleSegmentsValue,
 		pipewareActiveFeatureConfig,
@@ -203,6 +206,25 @@ export default function PipewareConfigSection({ section }) {
 					Tap an empty tile to place this config. Selecting a placed part copies
 					its config here for future placements. Tap the selected part again to
 					rotate it. Right click/long press to remove a part.
+				</p>
+			</div>
+
+			<div class={SECTION_CLASS}>
+				<div class={SECTION_TITLE_CLASS}>Grip fit</div>
+				<label class="grid gap-1">
+					<span class={FIELD_LABEL_CLASS}>Extra grip width (mm, both sides)</span>
+					<input type="number" class={COMPACT_INPUT_CLASS} min="0" max={PIPEWARE_MAX_GRIP_ALLOWANCE}
+						step="0.05" value={pipewareGripAllowance}
+						on:change={event => {
+							const field = event.target;
+							const value = normalizePipewareGripAllowance(field.valueAsNumber);
+							field.value = value;
+							pipewareGripAllowance.value = value;
+						}}/>
+				</label>
+				<p class="text-xs text-slate-600 dark:text-slate-300">
+					{$(() => "Straight grip width, one tile: " +
+						(tileSizeValue.value - 1.6 + pipewareGripAllowance.value).toFixed(2) + " mm." )}
 				</p>
 			</div>
 
