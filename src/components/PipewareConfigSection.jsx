@@ -1,3 +1,5 @@
+import CompatibilityUnlock from "./CompatibilityUnlock.jsx";
+import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui";
 import { $, For, If } from "refui";
 import {
 	PIPEWARE_FEATURE_OPTIONS,
@@ -14,6 +16,7 @@ import {
 } from "../ui-styles.js";
 
 export default function PipewareConfigSection({ section }) {
+	const compatibilityUnlocked = compatibilitySignal(false);
 	const { constants, signals, actions } = section;
 	const { BOARD_DIMENSION_MIN, TILE_SIZE_MIN, THICKNESS_MIN, SEGMENTS_MIN } =
 		constants;
@@ -206,6 +209,9 @@ export default function PipewareConfigSection({ section }) {
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Dimensions & Quality</div>
 				<div class="grid grid-cols-2 gap-3">
+					<div class="col-span-2">
+						<CompatibilityUnlock unlocked={compatibilityUnlocked} nonstandard={compatibilityComputed(() => tileSizeValue.value !== 28)}/>
+					</div>
 					<div class="grid gap-1">
 						<label class={FIELD_LABEL_CLASS}>Tile Size</label>
 						<input
@@ -213,6 +219,7 @@ export default function PipewareConfigSection({ section }) {
 							class={COMPACT_INPUT_CLASS}
 							step="0.1"
 							min={TILE_SIZE_MIN}
+							prop:disabled={compatibilityComputed(() => !compatibilityUnlocked.value)}
 							value={tileSizeValue}
 							on:input={(event) =>
 								(tileSizeValue.value = clampNumberInput(

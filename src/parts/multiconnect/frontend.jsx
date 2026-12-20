@@ -1,3 +1,4 @@
+import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
 import { $, signal, If, For } from "refui";
 import BoundSelect from "../../components/BoundSelect.jsx";
 import { COMPACT_INPUT_CLASS, SECTION_TITLE_CLASS } from "../../ui-styles.js";
@@ -11,7 +12,7 @@ function createController({initialConfig}) {
 		buildExportConfig:config, applyConfig: c => { state.value = {...defaults,...c}; }};
 }
 
-function Field({state, name, label, step = 1}) {
+function Field({state, name, label, step = 1, locked}) {
 	const [min,max] = limits[name];
 	const change = e => {
 		let n = e.target.valueAsNumber;
@@ -22,12 +23,13 @@ function Field({state, name, label, step = 1}) {
 	};
 	return <label class="grid gap-1 text-xs">{label}
 		<input class={COMPACT_INPUT_CLASS} type="number" min={min} max={max} step={step}
-			value={$(() => state.value[name])} on:change={change}/>
+			prop:disabled={locked} value={$(() => state.value[name])} on:change={change}/>
 	</label>;
 }
 
 function Panel({section}) {
 	const {state,plan} = section;
+	const unlocked = signal(false);
 	const mode = $(() => state.value.mode);
 	const holeType = $(() => state.value.holeType);
 	return <div class="grid gap-4 text-slate-700 dark:text-slate-200">
@@ -50,9 +52,10 @@ function Panel({section}) {
 					<Field state={state} name="length" label="Slot length (mm)"/>
 				</div>
 				<div class={SECTION_TITLE_CLASS}>Slots</div>
+				<CompatibilityUnlock unlocked={unlocked} nonstandard={$(() => state.value.pitch !== 28)}/>
 				<div class="grid grid-cols-2 gap-3">
 					<Field state={state} name="count" label="Slots"/>
-					<Field state={state} name="pitch" label="Pitch (mm)"/>
+					<Field state={state} name="pitch" label="Pitch (mm)" locked={$(() => !unlocked.value)}/>
 					<Field state={state} name="clearance" label="Clearance (mm)" step={0.05}/>
 				</div>
 			</section>}

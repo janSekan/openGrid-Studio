@@ -1,3 +1,6 @@
+import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
+import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui";
+import { OPEN_GRID_BOARD_DEFAULT_CONFIG, LITE_REFERENCE_SCREWS } from "./default-config.js";
 import { If } from "refui";
 import BoundSelect from "../../components/BoundSelect.jsx";
 import {
@@ -12,6 +15,7 @@ import {
 } from "../../ui-styles.js";
 
 export default function OpenGridBoardConfigSection({ section }) {
+	const compatibilityUnlocked = compatibilitySignal(false);
 	const { constants, signals, actions } = section;
 	const {
 		BOARD_DIMENSION_MIN,
@@ -58,6 +62,20 @@ export default function OpenGridBoardConfigSection({ section }) {
 		applyTrapezoid,
 		applyHelper,
 	} = actions;
+
+	const screwFields = {screwDiameterValue, screwHeadDiameterValue, screwHeadInsetValue,
+		screwHeadIsCountersunk, screwHeadCountersunkDegreeValue, backsideScrewHole};
+	const applyScrewPreset = preset => {
+		for (const [key, field] of Object.entries(screwFields)) field.value = preset[key];
+	};
+	function selectBoardType(type) {
+		const previous = fullOrLite.value === "Lite" ? LITE_REFERENCE_SCREWS : OPEN_GRID_BOARD_DEFAULT_CONFIG;
+		const next = type === "Lite" ? LITE_REFERENCE_SCREWS : OPEN_GRID_BOARD_DEFAULT_CONFIG;
+		if (Object.entries(screwFields).every(([key, field]) => field.value === previous[key])) {
+			applyScrewPreset(next);
+		}
+		fullOrLite.value = type;
+	}
 
 	return (
 		<>
@@ -180,7 +198,7 @@ export default function OpenGridBoardConfigSection({ section }) {
 								type="radio"
 								class="w-4 h-4 text-blue-600 focus:ring-blue-500/20 border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:focus:ring-blue-400/20"
 								checked={fullOrLite.eq(v)}
-								on:change={() => (fullOrLite.value = v)}
+								on:change={() => selectBoardType(v)}
 							/>
 							<span class="text-sm font-medium text-gray-600 group-hover:text-blue-600 transition dark:text-slate-300 dark:group-hover:text-blue-300">
 								{v}
@@ -192,6 +210,13 @@ export default function OpenGridBoardConfigSection({ section }) {
 
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Stacking</div>
+				<If condition={() => stackCountValue.value > 1}>{() =>
+					<p class="text-xs text-slate-600 dark:text-slate-300">{compatibilityComputed(() =>
+						stackingMethod.value === "Interface Layer"
+							? "The export adds a separate interface mesh. Assign its filament in the slicer."
+							: "The export adds an air gap. Configure ironing in the slicer and check the layer preview."
+					)}</p>
+				}</If>
 				<div class="grid grid-cols-2 gap-x-4 gap-y-3">
 					<div class="grid gap-1">
 						<label class={FIELD_LABEL_CLASS}>Stack Count</label>
@@ -262,6 +287,10 @@ export default function OpenGridBoardConfigSection({ section }) {
 
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Screws</div>
+				<If condition={() => fullOrLite.value === "Lite"}>{() =>
+					<button type="button" class={CHIP_BUTTON_CLASS}
+						on:click={() => applyScrewPreset(LITE_REFERENCE_SCREWS)}>David D Lite screw profile</button>
+				}</If>
 				<div class="grid grid-cols-2 gap-x-4 gap-y-3">
 					{[
 						{
@@ -419,6 +448,11 @@ export default function OpenGridBoardConfigSection({ section }) {
 
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Dimensions</div>
+				<CompatibilityUnlock unlocked={compatibilityUnlocked} nonstandard={compatibilityComputed(() =>
+					tileSizeValue.value !== 28 || tileThicknessValue.value !== 6.8 ||
+					liteTileThicknessValue.value !== 4 || heavyTileThicknessValue.value !== 13.8 ||
+					heavyTileGapValue.value !== 0.2
+				)}/>
 				<div class="grid grid-cols-2 gap-x-4 gap-y-3">
 					{[
 						{
@@ -466,6 +500,7 @@ export default function OpenGridBoardConfigSection({ section }) {
 										class={COMPACT_INPUT_CLASS}
 										step={step}
 										min={min}
+										prop:disabled={compatibilityComputed(() => !compatibilityUnlocked.value)}
 										value={sig}
 										on:input={(e) =>
 											(sig.value = integer

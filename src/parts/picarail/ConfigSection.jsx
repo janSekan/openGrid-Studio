@@ -1,3 +1,5 @@
+import CompatibilityUnlock from "../../components/CompatibilityUnlock.jsx";
+import { signal as compatibilitySignal, $ as compatibilityComputed } from "refui";
 import { $ } from "refui";
 import {
 	COMPACT_INPUT_CLASS,
@@ -9,6 +11,7 @@ import {
 } from "../../ui-styles.js";
 
 export default function PicaRailConfigSection({ section }) {
+	const compatibilityUnlocked = compatibilitySignal(false);
 	const { constants, signals, actions } = section;
 	const { MEASUREMENT_MIN } = constants;
 	const {
@@ -58,6 +61,8 @@ export default function PicaRailConfigSection({ section }) {
 			</div>
 			<div class={SECTION_CLASS}>
 				<div class={SECTION_TITLE_CLASS}>Dimensions & Quality</div>
+				<CompatibilityUnlock unlocked={compatibilityUnlocked}
+					nonstandard={compatibilityComputed(() => openGridTileSizeValue.value !== 28)}/>
 				<div class="grid grid-cols-2 gap-3">
 					<div class="grid gap-1">
 						<label class={FIELD_LABEL_CLASS}>OpenGrid Tile Size (mm)</label>
@@ -66,6 +71,7 @@ export default function PicaRailConfigSection({ section }) {
 							class={COMPACT_INPUT_CLASS}
 							step="0.1"
 							min={MEASUREMENT_MIN}
+							prop:disabled={compatibilityComputed(() => !compatibilityUnlocked.value)}
 							value={openGridTileSizeValue}
 							on:input={(event) =>
 								(openGridTileSizeValue.value = clampNumberInput(

@@ -33,3 +33,14 @@ export function createOpenGridBoardDefaultConfig() {
 		maskGrid: OPEN_GRID_BOARD_DEFAULT_CONFIG.maskGrid.map((row) => [...row]),
 	};
 }
+
+
+// Dimensions measured on the David D 10×10 Lite Screws Everywhere STL.
+export const LITE_REFERENCE_SCREWS = {
+	screwDiameterValue: 4.177,
+	screwHeadDiameterValue: 7.956,
+	screwHeadInsetValue: 0.99,
+	screwHeadIsCountersunk: true,
+	screwHeadCountersunkDegreeValue: 90,
+	backsideScrewHole: false,
+};
