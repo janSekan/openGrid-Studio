@@ -48,3 +48,13 @@ for (const [face, axis, extreme, edge] of [
 	solid.delete();
 	await assert.rejects(worker.renderer.renderExport({...c,attachment:{face,z:0.1}}),/needs to overlap/);
 }
+
+// A plate can seal a recess. Its inner boundary is a negative-volume shell,
+// and must not be mistaken for a second disconnected solid.
+const recess = api.Manifold.cube([62,34,2]).translate(7,7,-0.1);
+const recessed = source.subtract(recess);
+const sealedFile = new Blob([buildBinaryStlFromModels([recessed])]);
+const sealed = await worker.renderer.renderExport({...defaults,sourceFile:sealedFile,attachment:{face:"bottom"}});
+const cavityShells = readStl(api,sealed.bytes.buffer).decompose().map(shell => shell.volume());
+assert.equal(cavityShells.filter(volume => volume > 0).length,1);
+assert.ok(cavityShells.some(volume => volume < 0));

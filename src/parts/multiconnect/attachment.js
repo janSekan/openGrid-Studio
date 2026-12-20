@@ -35,7 +35,7 @@ export async function renderAttachment(api, config, consume, preview) {
 		if (result.status() !== "NoError" || result.isEmpty()) throw Error("Could not join the plate and the imported model.");
 		const solids = result.decompose();
 		for (const solid of solids) own(solid);
-		if (solids.length !== 1) throw Error("The result has separate pieces. Move the plate until the export is one connected solid.");
+		if (solids.filter(shell => shell.volume() > 0).length !== 1) throw Error("The result has separate pieces. Move the plate until the export is one connected solid.");
 		return await consume([result]);
 	} finally {
 		for (const solid of owned.reverse()) solid.delete();
